@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>YuFengWorld · 御风三维具身飞行智能体基准 | HuTian</title>
+<meta name="description" content="An agentic 3D flight benchmark testing coding agents across aerial tasks, suites, registered airframe morphologies, and physics simulators.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%230f141a'/%3E%3Cpath d='M10.5 11.5L6.5 16L10.5 20.5' stroke='%234fc1d4' stroke-width='2.4'/%3E%3Cpath d='M21.5 11.5L25.5 16L21.5 20.5' stroke='%234fc1d4' stroke-width='2.4'/%3E%3Cpath d='M11.5 21C14 17 16.5 14.5 20.5 10.5' stroke='%23ff7b4f' stroke-width='2.4'/%3E%3Cpath d='M16.8 10.5H20.5V14.2' stroke='%23ff7b4f' stroke-width='2.4'/%3E%3Ccircle cx='11.5' cy='21' r='2' fill='%23f4f6f9'/%3E%3C/svg%3E">
+<link rel="alternate icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hutian-showcase.css">
+<link rel="stylesheet" href="yw-showcase.css">
+</head>
+<body>
+<nav class="nav" id="top-nav">
+  <div class="nav-inner">
+    <a class="wordmark" href="#/">
+      <span class="hutian-seal">HT · YW</span>
+      <span class="brand-name">YuFengWorld</span>
+      <span class="brand-sub mono">HuTian World System</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="#/" data-route="overview" data-i18n="nav_overview">概览</a>
+      <a href="#/leaderboard" data-route="leaderboard" data-i18n="nav_leaderboard">榜单</a>
+      <a href="#/suites" data-route="suites" data-i18n="nav_suites">套件</a>
+      <a href="#/airframes" data-route="airframes" data-i18n="nav_airframes">执飞机型</a>
+      <a href="#/tasks" data-route="tasks" data-i18n="nav_tasks">题库</a>
+      <a href="#/runs" data-route="runs" data-i18n="nav_runs">逐步回放</a>
+      <a href="#/guide" data-route="guide" data-i18n="nav_guide">评测说明</a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="icon-btn menu-btn" id="menu-toggle" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button type="button" class="lang-pill" id="lang-toggle" title="Switch language">EN</button>
+    </div>
+  </div>
+</nav>
+
+<main id="app-root">
+  <div class="run-loading"><span class="spin"></span><span>Loading YuFengWorld…</span></div>
+</main>
+
+<aside class="ht-toc-host" id="ht-page-toc" aria-label="Page Outline" hidden></aside>
+
+<div class="drawer-host" id="task-drawer-host" hidden>
+  <div class="drawer-scrim" id="task-drawer-scrim"></div>
+  <aside class="drawer" id="task-drawer" role="dialog" aria-modal="true" aria-label="Detail Drawer"></aside>
+</div>
+
+<div class="ol-modal" id="global-modal" hidden>
+  <div class="ol-fog" id="global-modal-fog"></div>
+  <div class="ol-card" id="global-modal-card" role="dialog" aria-modal="true"></div>
+</div>
+
+<footer class="footer">
+  <div class="footer-grid footer-grid-square">
+    <div class="footer-brand-col">
+      <a class="wordmark" href="#/">
+        <span class="hutian-seal">HT · YW</span>
+        <span class="brand-name">YuFengWorld</span>
+      </a>
+      <p id="footer-brand-desc" data-i18n="footer_desc">面向代码智能体的三维具身飞行基准：仅凭机载局部传感器感知风场与障碍，自主编写闭环飞控代码，由世界外独立裁判按零碰撞与安全净空判分。</p>
+    </div>
+    <div>
+      <h5 data-i18n="footer_col_core">核心视图</h5>
+      <ul>
+        <li><a href="#/" data-i18n="nav_overview">概览</a></li>
+        <li><a href="#/leaderboard" data-i18n="nav_leaderboard">榜单</a></li>
+        <li><a href="#/suites" data-i18n="nav_suites">套件</a></li>
+        <li><a href="#/airframes" data-i18n="nav_airframes">执飞机型</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-i18n="footer_col_diag">题库与诊断</h5>
+      <ul>
+        <li><a href="#/tasks" id="footer-tasks-link">飞行题库与 3D 试飞</a></li>
+        <li><a href="#/runs" id="footer-runs-link">逐步回放</a></li>
+        <li><a href="#/leaderboard" data-i18n="footer_link_dossier">单模型诊断报告</a></li>
+        <li><a href="#/guide" data-i18n="footer_link_protocol">评测协议与指令</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-i18n="footer_col_sims">飞行物理引擎</h5>
+      <ul id="footer-sims-list">
+        <li><a href="#/suite/S1">MuJoCo</a></li>
+        <li><a href="#/suite/S5">PyBullet</a></li>
+        <li><a href="#/suite/S4">Flightmare</a></li>
+        <li><a href="#/suite/S7">PX4 + Gazebo</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 data-i18n="footer_col_modes">评测与裁判机制</h5>
+      <ul>
+        <li><a href="#/guide?demo=standard" data-i18n="mode_standard_full">标准盲测 (Standard)</a></li>
+        <li><a href="#/guide?demo=privileged" data-i18n="mode_privileged_full">全景明卷 (Privileged)</a></li>
+        <li><a href="#/guide?demo=realtime" data-i18n="mode_realtime_full">实时流逝 (Realtime)</a></li>
+        <li><a href="#/guide" data-i18n="footer_link_clearance">零碰撞离障净空门禁</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom-bar">
+    <span class="prov mono" id="footer-prov"></span>
+    <span class="mono muted">HuTian Repo-Graph World System · Light-Native Academic Showcase</span>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

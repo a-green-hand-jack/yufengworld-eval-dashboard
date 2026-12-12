@@ -1,0 +1,2045 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YuFengWorld · 御风三维仿真回放 | HuTian</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%230f141a'/%3E%3Cpath d='M10.5 11.5L6.5 16L10.5 20.5' stroke='%234fc1d4' stroke-width='2.4'/%3E%3Cpath d='M21.5 11.5L25.5 16L21.5 20.5' stroke='%234fc1d4' stroke-width='2.4'/%3E%3Cpath d='M11.5 21C14 17 16.5 14.5 20.5 10.5' stroke='%23ff7b4f' stroke-width='2.4'/%3E%3Cpath d='M16.8 10.5H20.5V14.2' stroke='%23ff7b4f' stroke-width='2.4'/%3E%3Ccircle cx='11.5' cy='21' r='2' fill='%23f4f6f9'/%3E%3C/svg%3E">
+<link rel="alternate icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+:root { color-scheme: dark; --bg: #0f1419; --panel: #171d24; --raised: #1e262f; --line: #2a333d; --text: #e6e9ec; --muted: #8b96a3; --chosen: #24303c; --accent: #4ea8f2; --warn: #f0b429; --bad: #f25f5c; --good: #56c271; }
+  :root[data-scheme=light] { color-scheme: light; --bg: #f4f6f8; --panel: #ffffff; --raised: #eef1f4; --line: #d5dbe1; --text: #1b2228; --muted: #5f6c79; --chosen: #e3ebf3; --accent: #1f6fd0; --warn: #a66a00; --bad: #c62f2c; --good: #1f8a3f; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.45 system-ui, "PingFang SC", "Noto Sans CJK SC", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  button, select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 3px 9px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--chosen); border-color: var(--accent); }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  header { display: flex; gap: 14px; align-items: baseline; padding: 7px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; flex: none; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .fact { color: var(--muted); }
+  header b { color: var(--text); font-weight: 600; }
+  #eppills { display: none; gap: 4px; align-items: center; }
+  body:not(.embedded) #eppills { display: none !important; }
+  #eppills button { padding: 1px 7px; font-size: 11.5px; }
+  #stall { color: var(--warn); display: none; }
+  #verdict { padding: 1px 10px; border-radius: 4px; display: none; font-weight: 600; color: #fff; }
+  #replay { display: none; gap: 8px; align-items: center; flex: 1 1 360px; }
+  #replay input[type=range] { flex: 1; min-width: 140px; }
+  body.embedded #replay, body.embedded header h1, body.embedded #backboard { display: none !important; }
+  #backboard { border-radius: 999px; padding: 3px 11px; font-weight: 600; border-color: var(--accent); background: var(--chosen); }
+  #backboard:hover { background: var(--accent); color: #fff; }
+  body.embedded[data-mode=seat] header { display: none; }
+  #seatclock { display: none; color: var(--muted); }
+  #seatclock b { color: var(--text); }
+  body.embedded #seatclock { display: inline; }
+  main { flex: 1 1 0; min-height: 0; display: none; }
+  body[data-mode=world] #world { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  body[data-mode=seat] #seat { display: flex; flex-direction: column; }
+  .stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage canvas.over { pointer-events: none; }
+  .tools { position: absolute; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); border-radius: 7px; padding: 5px 6px; }
+  #views { left: 10px; top: 10px; }
+  #foot { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; pointer-events: none; }
+  #foot > * { pointer-events: auto; }
+  #layers { position: static; }
+  #layers label { display: inline-flex; gap: 4px; align-items: center; padding: 1px 6px; border-radius: 4px; cursor: pointer; user-select: none; }
+  #layers label:hover { background: var(--chosen); }
+  #hint { color: var(--muted); font-size: 11.5px; background: color-mix(in srgb, var(--panel) 80%, transparent); padding: 3px 8px; border-radius: 5px; pointer-events: none; }
+  #card { position: absolute; right: 10px; top: 10px; width: 250px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; display: none; }
+  #card h3 { margin: 0 0 4px; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  #card h3 span.muted { font-weight: 400; }
+  #card .row { display: flex; justify-content: space-between; gap: 8px; }
+  #card .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  aside { width: 320px; border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  aside.shut { width: 34px; }
+  aside.shut .tabs button:not(#fold), aside.shut .body { display: none; }
+  .tabs { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); flex-wrap: wrap; flex: none; }
+  .tabs button { padding: 2px 8px; }
+  aside .body { overflow: auto; padding: 8px 10px; min-height: 0; flex: 1; }
+  .item { padding: 4px 6px; border-radius: 5px; display: flex; gap: 7px; align-items: baseline; }
+  .item.pick { cursor: pointer; }
+  .item.pick:hover, .item.chosen { background: var(--chosen); }
+  .item time { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; min-width: 38px; }
+  .item.jump { cursor: pointer; }
+  .item.jump:hover { background: var(--chosen); }
+  table.list { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table.list td { padding: 3px 6px 3px 0; white-space: nowrap; }
+  table.list td.n { text-align: right; }
+  table.list tr.pick { cursor: pointer; }
+  table.list tr.pick:hover td { background: var(--chosen); }
+  #seathead { display: flex; gap: 6px 14px; align-items: center; padding: 6px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; flex: none; }
+  #seathead b { font-size: 14px; }
+  #seatmode { color: var(--muted); font-size: 12px; }
+  #fresh { display: flex; gap: 10px; align-items: center; color: var(--muted); }
+  #fresh .stale { color: var(--warn); }
+  #marks { width: 150px; height: 14px; }
+  #craft { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  #craft button { display: flex; gap: 9px; align-items: baseline; padding: 3px 10px; }
+  #craft button b { font-size: 13px; }
+  #deck { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; padding: 8px 12px; }
+  #deck > section { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; min-width: 0; min-height: 0; overflow: hidden; }
+  #out { grid-row: 1 / 3; }
+  #gauges { grid-column: 1 / 3; display: flex; gap: 0; flex-wrap: wrap; overflow: visible !important; }
+  .cap { position: absolute; left: 7px; top: 5px; color: var(--muted); font-size: 11.5px; pointer-events: none; z-index: 5; background: color-mix(in srgb, var(--panel) 78%, transparent); padding: 1px 6px; border-radius: 4px; }
+  .corner { position: absolute; right: 7px; top: 6px; display: flex; gap: 5px; z-index: 6; }
+  .corner button { padding: 1px 7px; font-size: 11.5px; }
+  .note { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: var(--muted); font-size: 12px; pointer-events: none; z-index: 2; text-shadow: 0 0 4px var(--panel); padding: 0 10px; }
+  .pane { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+  .pane canvas, .pane img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .pane canvas.over { pointer-events: none; }
+  .pane .tag { position: absolute; left: 7px; top: 4px; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000; display: none; z-index: 5; pointer-events: none; }
+  .pane.small { inset: auto 10px 10px auto; width: 32%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 6px; z-index: 4; cursor: pointer; background: var(--panel); }
+  .pane.small:hover { border-color: var(--accent); }
+  .pane.small .tag { display: block; }
+  .pane.small .note { font-size: 11px; bottom: 4px; }
+  #out .pane:not(.small) > .note { right: 35%; text-align: left; padding-left: 12px; }
+  #cammode { right: 6px; top: 5px; display: none; z-index: 6; }
+  .pane:not(.small) #cammode { top: 34px; }
+  #cammode button { padding: 1px 6px; font-size: 11px; background: color-mix(in srgb, var(--panel) 84%, transparent); }
+  #cambox .note { color: #fff; text-shadow: 0 0 4px #000; }
+  #cam { object-fit: contain; background: #000; display: none; }
+  #snow { image-rendering: pixelated; }
+  body[data-seat=tower] #windowbox, body[data-seat=tower] #cambox, body[data-seat=tower] #out .corner, body[data-seat=pilot] #radarbox { display: none; }
+  #tracks { position: absolute; inset: 26px 0 0 0; overflow: auto; padding: 4px 10px; display: none; }
+  body[data-seat=tower] #minibox, body[data-seat=tower] #gauges, body[data-seat=tower] #scopestage, body[data-seat=tower] #scopebox .corner, body[data-seat=tower] #scopenote { display: none; }
+  body[data-seat=tower] #scopebox { grid-row: 1 / 3; }
+  body[data-seat=tower] #tracks { display: block; }
+  .gauge { padding: 7px 14px; border-right: 1px solid var(--line); min-width: 92px; }
+  .gauge:last-child { border-right: 0; flex: 1 1 200px; min-width: 0; }
+  .gauge:last-child .v { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gauge .k { color: var(--muted); font-size: 11.5px; }
+  .gauge .v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .gauge .v small { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-left: 3px; }
+  .gauge svg { display: block; }
+  .bar { height: 5px; border-radius: 3px; background: var(--raised); margin-top: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--good); }
+  #drawers { flex: none; border-top: 1px solid var(--line); display: flex; flex-direction: column; max-height: 42%; min-height: 0; }
+  #drawers .tabs { border-bottom: 0; }
+  #drawer { overflow: auto; padding: 4px 12px 10px; display: none; min-height: 0; }
+  #drawer dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 4px 0; }
+  #drawer dt { color: var(--muted); }
+  #drawer dd { margin: 0; }
+  @media (max-width: 760px) {
+    body[data-mode=world] #world { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 40%); }
+    aside { width: auto; border-left: 0; border-top: 1px solid var(--line); }
+    #deck { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr) auto; }
+    #out { grid-row: 1; grid-column: 1 / 3; }
+  }
+</style>
+</head>
+<body data-mode="world">
+<header>
+  <button id="backboard" type="button" data-zh="← 返回评测看板" data-en="← Back to Dashboard">← 返回评测看板</button>
+  <h1 id="title">御风</h1>
+  <span class="fact"><span data-zh="场景" data-en="Scene">场景</span> <b id="scene">—</b></span>
+  <span class="fact" id="modefact" style="display:none"><b id="modeinfo"></b></span>
+  <span class="fact"><span data-zh="模拟时间" data-en="Simulated time">模拟时间</span> <b id="clock" class="num">0.0</b> <span data-zh="秒" data-en="s">秒</span></span>
+  <span class="fact"><span data-zh="状态" data-en="State">状态</span> <b id="phase">—</b></span>
+  <span id="eppills"></span>
+  <span id="stall" data-zh="模拟器的画面停住了，时钟在等它" data-en="The simulator's picture has stopped; the clock is waiting for it"></span>
+  <span id="verdict"></span>
+  <span id="replay"><select id="eppick" style="display:none"></select><button id="play"></button><select id="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="16">16×</option><option value="64">64×</option></select><input id="moment" type="range" min="0" max="0" step="0.1" value="0"><span id="wall" class="muted num"></span></span>
+</header>
+<main id="world">
+  <div class="stage" id="stage">
+    <canvas id="gl"></canvas><canvas id="over" class="over"></canvas>
+    <div class="tools" id="views">
+      <button data-view="free" data-zh="自由" data-en="Free"></button>
+      <button data-view="top" data-zh="俯视" data-en="From above"></button>
+      <button data-view="fit" data-zh="看全" data-en="Fit"></button>
+      <select id="follow"></select>
+    </div>
+    <div id="card"><h3 id="cardhead"></h3><div id="cardrows"></div><div class="acts" id="cardacts"></div></div>
+    <div id="foot"><div id="hint" data-zh="拖动旋转 · 滚轮推拉 · 右键或 Shift 拖动平移 · 点飞机看它" data-en="Drag to turn · wheel to zoom · right or Shift drag to move · click an aircraft"></div><div class="tools" id="layers"></div></div>
+  </div>
+  <aside id="side"><div class="tabs" id="sidetabs"></div><div class="body" id="sidebody"></div></aside>
+</main>
+<main id="seat">
+  <div id="seathead"><span class="dot" id="seatdot"></span><b id="seatname"></b><span class="muted" id="seatside"></span><span id="seatmode"></span><span id="craft"></span><span id="fresh"></span><span style="flex:1"></span><span id="seatclock"></span><button id="toworld"></button></div>
+  <div id="deck">
+    <section id="out">
+      <span class="cap" id="outcap"></span>
+      <div class="corner"><button id="swap"></button><button id="centre" data-zh="回正" data-en="Centre"></button></div>
+      <div class="pane" id="windowbox"><canvas id="gl2"></canvas><canvas id="over2" class="over"></canvas><span class="tag" data-zh="窗外" data-en="Window"></span><span class="note" id="outnote"></span></div>
+      <div class="pane small" id="cambox"><canvas id="snow"></canvas><img id="cam" alt=""><span class="tag" id="camtag" data-zh="相机" data-en="Camera"></span><div class="corner" id="cammode"><button data-cammode="rgb" class="on">RGB</button><button data-cammode="depth" data-zh="深度" data-en="Depth">深度</button></div><span class="note" id="camnote"></span></div>
+      <div class="pane" id="radarbox"><canvas id="radar"></canvas><span class="note" id="radarnote"></span></div>
+    </section>
+    <section id="scopebox"><span class="cap" id="scopecap"></span><div class="corner"><button id="scopeup"></button><button id="scopeout">−</button><button id="scopein">+</button></div><div class="stage" id="scopestage" style="position:absolute;inset:0"><canvas id="scope"></canvas></div><div id="tracks"></div><span class="note" id="scopenote"></span></section>
+    <section id="minibox"><span class="cap" id="minicap"></span><div class="stage" id="ministage" style="position:absolute;inset:0"><canvas id="mini"></canvas></div><span class="note" id="mininote"></span></section>
+    <section id="gauges"></section>
+  </div>
+  <div id="drawers"><div class="tabs" id="drawertabs"></div><div id="drawer"></div></div>
+</main>
+<script type="module">
+import {
+  ensureCadAssets,
+  createCadWebGLContext,
+  getCadManifest,
+  PHYSICAL_AIRFRAME_SPAN_M,
+  computeTruePhysicalCadScale,
+  appendRibbonTrail3D,
+  appendMaritimeBarge3D,
+  appendConvoyTruck3D,
+  classifyTaskSemanticScene,
+  appendForestObstacle3D,
+  computeGimbalWorldBasisNEH,
+} from "./sim3d.js";
+
+const PAGE_QS = new URLSearchParams(location.search);
+let REMOTE_BASE = PAGE_QS.get("base") || "";
+if (REMOTE_BASE && !REMOTE_BASE.endsWith("/")) REMOTE_BASE += "/";
+const RUN_ID = PAGE_QS.get("run") || "";
+let fallbackAirframesList = ["quadrotor"];
+let fallbackAirframeMap = {};
+let fallbackHasMovingGoal = false;
+let fallbackSuiteId = "";
+let cadReady = false;
+ensureCadAssets().then(() => { cadReady = true; }).catch(() => {});
+
+function resolveAssetUrl(rel) {
+  if (!rel) return "";
+  if (/^(https?:)?\/\//i.test(rel) || rel.startsWith("data:") || rel.startsWith("./")) return rel;
+  if (!REMOTE_BASE) return rel;
+  return REMOTE_BASE + rel.replace(/^\/+/, "");
+}
+const COLORS = ['#0d6b7a', '#2353b8', '#c4322b', '#8234a8', '#147a4e', '#b8620a'];
+const WORDS = {
+  phases: { waiting: ['等成员就绪', 'waiting for members'], flying: ['飞行中', 'flying'], episode_ended: ['本轮结束', 'episode ended'], ended: ['已结束', 'ended'] },
+  clocks: { awake: ['在场推进', 'awake'], continuous: ['实时连续', 'continuous'], lockstep: ['锁步同步', 'lockstep'] },
+  outcomes: { arrived: ['到达', 'arrived'], 'not-arrived': ['未到达', 'not arrived'], crashed: ['坠毁', 'crashed'], timeout: ['超时', 'timed out'], stopped: ['已停止', 'stopped'], draw: ['平局', 'draw'] },
+  states: { landed: ['在地面', 'on the ground'], flying: ['飞行', 'flying'], crashed: ['坠毁', 'crashed'] },
+  command: { running: ['进行中', 'running'], done: ['已完成', 'done'], failed: ['失败', 'failed'] },
+  layers: { trails: ['轨迹', 'Trails'], gates: ['穿越门', 'Gates'], coverage: ['雷达站的覆盖', 'Radar coverage'], sensing: ['感知范围', 'Sensing ranges'], buildings: ['建筑', 'Buildings'], labels: ['标签', 'Labels'] },
+  side: { members: ['成员', 'Members'], aircraft: ['飞机', 'Aircraft'], events: ['事件', 'Events'], commands: ['指令', 'Commands'], said: ['通话', 'Radio'] },
+  drawers: { events: ['环境告诉它的', 'Told by the environment'], commands: ['它下的指令', 'Its commands'], said: ['它说的话', 'What it said'], brief: ['任务说明', 'Brief'] },
+};
+const INKS = {
+  dark: { text: '#e6e9ec', muted: '#8b96a3', ring: '#2f3a46', face: '#171d24', sky: [0.06, 0.08, 0.1], ground: [0.09, 0.11, 0.14], grid: [0.17, 0.21, 0.26], wall: [0.25, 0.3, 0.36],
+          gate: [0.95, 0.50, 0.14], block: [0.86, 0.5, 0.2], low: [0.4, 0.46, 0.52], mark: [0.9, 0.91, 0.93] },
+  light: { text: '#24252e', muted: '#55576b', ring: '#cfd5e0', face: '#ffffff', sky: [0.91, 0.94, 0.975], ground: [0.93, 0.945, 0.965], grid: [0.79, 0.83, 0.88], wall: [0.68, 0.73, 0.80],
+           gate: [0.85, 0.38, 0.06], block: [0.82, 0.42, 0.08], low: [0.55, 0.6, 0.66], mark: [0.1, 0.13, 0.16] },
+};
+const RED = [0.95, 0.37, 0.36];
+const $ = (id) => document.getElementById(id);
+let lang = 'zh', scheme = 'dark', ink = INKS.dark, embedded = false, chosen = null, focus = null, hinted;
+let scene = null, record = null, now = null, seat = null, radio = [];
+let playing = false, moment = 0, stepped = null, camMode = 'rgb';
+const colors = {}, tint = {};
+const cam = { yaw: 35, pitch: 34, dist: 160, target: [0, 0, 0], follow: null, fitted: false };
+const look = { yaw: 0, pitch: 0 };
+const layer = { trails: true, gates: true, coverage: false, sensing: false, buildings: true, labels: true };
+const mini = { scale: null, centre: null }, plot = { scale: null, centre: null };
+let selected = null, craft = null, big = 'sensor', sideTab = 'members', drawer = null, scopeRange = 60, northUp = false;
+
+const T = (zh, en) => (lang === 'zh' ? zh : en);
+const word = (table, key) => (WORDS[table][key] ? T(...WORDS[table][key]) : key);
+const SEP = () => T('、', ', ');
+const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const RAD = Math.PI / 180;
+let pressed = null;
+addEventListener('pointerdown', (event) => { pressed = event.target; }, true);
+addEventListener('pointerup', () => { setTimeout(() => { pressed = null; }, 0); }, true);
+addEventListener('pointercancel', () => { pressed = null; }, true);
+const written = new Map();
+function put(id, html) {
+  const node = $(id);
+  if (!node || written.get(id) === html || (pressed && node.contains(pressed))) return;
+  written.set(id, html);
+  node.innerHTML = html;
+}
+function tags(c, w = 960, h = 540, extraBlocked = []) {
+  const placed = extraBlocked.map((b) => [...b]);
+  return (text, x, y, colour, centred = false, anchor = null) => {
+    const padX = 5;
+    const boxH = 16;
+    const wide = c.measureText(text).width + padX * 2;
+    const baseLeft = centred ? x - wide / 2 : x - padX;
+    const baseTop = y - boxH / 2;
+    const candidates = [
+      [0, 0],
+      [0, -18],
+      [0, 18],
+      [14, -12],
+      [-14 - (centred ? 0 : wide * 0.65), -12],
+      [14, 14],
+      [-14 - (centred ? 0 : wide * 0.65), 14],
+      [0, -34],
+      [0, 34],
+      [24, 0],
+      [-24 - (centred ? 0 : wide * 0.75), 0],
+      [0, -50],
+    ];
+    let bestLeft = clamp(baseLeft, 4, Math.max(4, w - wide - 4));
+    let bestTop = clamp(baseTop, 4, Math.max(4, h - boxH - 4));
+    let minOverlap = Infinity;
+    for (const [dx, dy] of candidates) {
+      const candL = clamp(baseLeft + dx, 4, Math.max(4, w - wide - 4));
+      const candT = clamp(baseTop + dy, 4, Math.max(4, h - boxH - 4));
+      let ov = 0;
+      for (const box of placed) {
+        const ix = Math.max(0, Math.min(candL + wide + 3, box[0] + box[2] + 3) - Math.max(candL, box[0]));
+        const iy = Math.max(0, Math.min(candT + boxH + 3, box[1] + box[3] + 3) - Math.max(candT, box[1]));
+        ov += ix * iy;
+      }
+      if (ov === 0) {
+        bestLeft = candL;
+        bestTop = candT;
+        break;
+      }
+      if (ov < minOverlap) {
+        minOverlap = ov;
+        bestLeft = candL;
+        bestTop = candT;
+      }
+    }
+    placed.push([bestLeft, bestTop, wide, boxH]);
+    const ax = anchor ? anchor[0] : x;
+    const ay = anchor ? anchor[1] : y;
+    const cxBox = clamp(ax, bestLeft + 2, bestLeft + wide - 2);
+    const cyBox = clamp(ay, bestTop + 2, bestTop + boxH - 2);
+    if (Math.hypot(cxBox - ax, cyBox - ay) > 8) {
+      c.save();
+      c.strokeStyle = colour;
+      c.globalAlpha = 0.48;
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.lineTo(cxBox, cyBox);
+      c.stroke();
+      c.restore();
+    }
+    c.save();
+    c.globalAlpha = 0.88;
+    c.fillStyle = ink.face;
+    c.strokeStyle = ink.ring;
+    c.lineWidth = 1;
+    c.beginPath();
+    if (c.roundRect) c.roundRect(bestLeft, bestTop, wide, boxH, 4);
+    else c.rect(bestLeft, bestTop, wide, boxH);
+    c.fill();
+    c.stroke();
+    c.restore();
+    c.fillStyle = colour;
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText(text, bestLeft + padX, bestTop + boxH / 2 + 0.5);
+  };
+}
+
+function lastBy(rows, key, value) {
+  let low = 0, high = rows.length;
+  while (low < high) { const middle = (low + high) >> 1; if (rows[middle][key] <= value) low = middle + 1; else high = middle; }
+  return low - 1;
+}
+function lastWhere(rows, wanted) {
+  for (let i = rows.length - 1; i >= 0; i--) if (wanted(rows[i])) return rows[i];
+  return null;
+}
+async function getJSON(name) {
+  const answer = await fetch(name);
+  if (!answer.ok) throw new Error(name);
+  return answer.json();
+}
+function paint() {
+  Object.keys(scene.members).forEach((name, index) => { colors[name] = COLORS[index % COLORS.length]; tint[name] = rgb(colors[name]); });
+}
+function sideOf(member) {
+  for (const [side, found] of Object.entries(scene.sides)) if (found.includes(member)) return side;
+  return null;
+}
+function shownName(member, name, at) {
+  const theirs = scene.aircraft[name] ? scene.aircraft[name].member : null;
+  if (!Object.keys(scene.sides).length || theirs === null || sideOf(theirs) === sideOf(member)) return name;
+  const known = ((record.labels || {})[member] || {})[name];
+  return known && known.t <= at ? known.label : 'contact-?';
+}
+function goalAtTime(motion, simTime) {
+  if (!motion || !Array.isArray(motion.start)) return null;
+  const [n0, e0] = motion.start;
+  const [vn, ve] = motion.velocity || [0, 0];
+  const [an, ae] = motion.amplitude || [0, 0];
+  const period = motion.period_s || 20;
+  const phase = (2 * Math.PI * simTime) / period;
+  return [n0 + vn * simTime + an * Math.sin(phase), e0 + ve * simTime + ae * Math.cos(phase) - ae];
+}
+function goalMotionOf(given) {
+  if (!given) return null;
+  if (given.goal_motion && typeof given.goal_motion === 'object') return given.goal_motion;
+  if (given.goal && !Array.isArray(given.goal) && typeof given.goal === 'object') return given.goal;
+  return null;
+}
+function goalPointOf(given) {
+  if (!given) return [0, 0];
+  if (Array.isArray(given.goal)) return given.goal;
+  const motion = goalMotionOf(given);
+  return motion && Array.isArray(motion.start) ? motion.start : [0, 0];
+}
+
+function parse(text, around) {
+  const rawRows = text.split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
+  let curEp = 1, offset = 0, maxLocal = 0, epBase = 0;
+  const episodes = [{ ep: 1, start: 0, end: 0, outcome: null }];
+  const rows = rawRows.map((orig) => {
+    const row = { ...orig };
+    const rawT = typeof row.t === 'number' ? row.t : 0;
+    if (row.kind === 'reset' || (row.ep && row.ep > curEp)) {
+      const nextEp = row.episode || row.ep || (curEp + 1);
+      if (nextEp > curEp) {
+        curEp = nextEp;
+        if (rawT < maxLocal - 0.05) {
+          offset += maxLocal;
+          maxLocal = 0;
+        }
+        const normStart = Math.round((rawT + offset) * 100) / 100;
+        episodes[episodes.length - 1].end = Math.max(episodes[episodes.length - 1].end, normStart);
+        epBase = normStart;
+        episodes.push({ ep: curEp, start: normStart, end: normStart, outcome: null });
+      }
+    } else if (rawT > maxLocal) {
+      maxLocal = rawT;
+    }
+    const normT = Math.round((rawT + offset) * 100) / 100;
+    const epNum = row.ep || curEp;
+    const epT = row.ep_t !== undefined ? row.ep_t : Math.max(0, Math.round((normT - epBase) * 100) / 100);
+    row.t = normT;
+    row.ep = epNum;
+    row.ep_t = epT;
+    const activeEp = episodes[episodes.length - 1];
+    if (normT > activeEp.end) activeEp.end = normT;
+    if (row.kind === 'episode_ended' && row.outcome) activeEp.outcome = row.outcome;
+    if (row.kind === 'verdict' && row.verdict) activeEp.outcome = row.verdict.outcome;
+    return row;
+  });
+  const flight = rows.find((row) => row.kind === 'flight');
+  const of = (kind) => rows.filter((row) => row.kind === kind);
+  const samples = of('sample'), verdict = of('verdict').pop() || null, boxes = of('scene').pop();
+  const owner = {}, labels = {}, marks = {};
+  for (const [member, held] of Object.entries(flight.members)) for (const name of held.aircraft) owner[name] = member;
+  for (const row of of('label')) (labels[row.member] = labels[row.member] || {})[row.key] = { t: row.t, label: row.label };
+  const reads = of('read');
+  for (const row of reads) ((marks[row.member] = marks[row.member] || { status: [], tracks: [] })[row.what] || []).push(row.t);
+  const said = (around || []).filter(() => samples.length && samples[0].at !== undefined)
+    .map((line) => ({ t: samples[Math.max(0, lastBy(samples, 'at', line.at))].t, member: line.member, text: line.text })).sort((a, b) => a.t - b.t);
+  const end = Math.max(samples.length ? samples[samples.length - 1].t : 0, verdict ? verdict.t : 0);
+  if (episodes.length) episodes[episodes.length - 1].end = Math.max(episodes[episodes.length - 1].end, end);
+  return { flight, samples, verdict, owner, labels, marks, reads, said, boxes: boxes ? boxes.boxes : [],
+           episodes,
+           field: Object.fromEntries(flight.sample.map((name, index) => [name, index])),
+           events: of('event'), commands: of('command'), collisions: of('collision'),
+           pictures: of('picture'), depths: of('depth'), gimbals: of('gimbal'),
+           briefs: Object.fromEntries(of('brief').map((row) => [row.member, row.brief])),
+           sensing: samples.some((row) => row.sensed !== undefined),
+           end };
+}
+function recordScene(found) {
+  const aircraft = {}, stations = {};
+  for (const [name, given] of Object.entries(found.flight.aircraft)) {
+    aircraft[name] = {
+      member: found.owner[name],
+      start: given.start,
+      goal: goalPointOf(given),
+      goalMotion: goalMotionOf(given),
+      sensors: given.sensors || {},
+      airframe: given.airframe || null,
+    };
+  }
+  for (const [name, given] of Object.entries(found.flight.radar_stations || {})) stations[name] = { position: given.position, range: given.range_m || null };
+  return { name: found.flight.scene, airframes: found.flight.airframes || null, backend: found.flight.backend || 'projectairsim', clock: found.flight.clock || 'awake',
+           boxes: found.boxes, gates: found.flight.gates || [], members: found.flight.members,
+           aircraft, stations, sides: found.flight.sides || {}, rules: found.flight.rules,
+           cameras: new Set(Object.keys(aircraft).filter((name) => aircraft[name].sensors.camera)),
+           depthCameras: new Set(Object.keys(aircraft).filter((name) => (aircraft[name].sensors.camera || {}).depth)) };
+}
+function liveScene(found, state) {
+  const aircraft = {}, stations = {};
+  for (const a of state.aircraft) {
+    const s = (found.sensors || {})[a.name] || {};
+    aircraft[a.name] = { member: a.member, start: a.start, goal: a.goal, goalMotion: a.goal_motion || null, sensors: s, airframe: a.airframe || null };
+  }
+  for (const [name, station] of Object.entries(state.stations)) stations[name] = { position: station.position, range: ((found.radar_stations || {})[name] || {}).range_m || null };
+  return { name: found.name, airframes: state.airframes || found.airframes || null, backend: state.backend || 'projectairsim', clock: state.clock || 'awake',
+           boxes: found.boxes || [], gates: found.gates || [], members: found.members,
+           aircraft, stations, sides: state.sides || {}, rules: state.rules,
+           cameras: new Set(found.cameras || []),
+           depthCameras: new Set(Object.keys(aircraft).filter((name) => (aircraft[name].sensors.camera || {}).depth)) };
+}
+
+function episodeAt(at) {
+  if (!record || !record.episodes || !record.episodes.length) return { ep: 1, start: 0, end: 0 };
+  let cur = record.episodes[0];
+  for (const ep of record.episodes) { if (ep.start <= at + 1e-6) cur = ep; }
+  return cur;
+}
+
+function stateAt(at) {
+  const index = Math.max(0, lastBy(record.samples, 't', at)), sample = record.samples[index];
+  const epInfo = episodeAt(at);
+  const ep = sample.ep || epInfo.ep;
+  const epTime = sample.ep_t !== undefined ? Math.max(0, sample.ep_t + (at - sample.t)) : Math.max(0, at - epInfo.start);
+  const ended = record.verdict && at >= record.end - 0.05;
+  const epEnded = !ended && record.events.some((line) => line.ep === ep && line.event.kind === 'episode' && line.t <= at);
+  const value = (row, key) => (record.field[key] === undefined ? null : row[record.field[key]]);
+  const nextSample = record.samples[Math.min(record.samples.length - 1, index + 1)];
+  const canInterp = nextSample && nextSample !== sample && ((nextSample.ep || 1) === ep) && (nextSample.t > sample.t + 1e-5);
+  const lerpU = canInterp ? clamp((at - sample.t) / (nextSample.t - sample.t), 0, 1) : 0;
+  const lerpVal = (r0, r1, key) => {
+    const v0 = value(r0, key);
+    if (!canInterp || !r1 || v0 === null || v0 === undefined) return v0;
+    const v1 = value(r1, key);
+    return (v1 === null || v1 === undefined) ? v0 : v0 + (v1 - v0) * lerpU;
+  };
+  const lerpAngle = (a0, a1) => {
+    if (!canInterp || a0 === null || a0 === undefined || a1 === null || a1 === undefined) return a0 || 0;
+    const diff = ((((a1 - a0) % 360) + 540) % 360) - 180;
+    return a0 + diff * lerpU;
+  };
+  const aircraft = Object.keys(record.flight.aircraft).map((name) => {
+    const row = sample.aircraft[name], rowNext = canInterp ? nextSample.aircraft[name] : null;
+    const given = lastWhere(record.commands, (line) => line.ep === ep && line.command.aircraft === name && line.t <= at);
+    const gimbal = scene.cameras.has(name) ? lastWhere(record.gimbals || [], (line) => line.ep === ep && line.aircraft === name && line.t <= at) : null;
+    const depthEntry = scene.depthCameras.has(name) ? lastWhere(record.depths || [], (line) => line.ep === ep && line.aircraft === name && line.t <= at) : null;
+    const trail = [];
+    const stride = record.samples.length > 400 ? 2 : 1;
+    for (let i = Math.max(0, index - 2400); i <= index; i += stride) {
+      if ((record.samples[i].ep || 1) === ep) trail.push(record.samples[i].aircraft[name].slice(0, 3));
+    }
+    const motion = scene.aircraft[name].goalMotion;
+    let dynGoal = (sample.goals && sample.goals[name]) || (motion ? goalAtTime(motion, epTime) : scene.aircraft[name].goal);
+    if (canInterp && sample.goals && sample.goals[name] && nextSample.goals && nextSample.goals[name]) {
+      const g0 = sample.goals[name], g1 = nextSample.goals[name];
+      dynGoal = [g0[0] + (g1[0] - g0[0]) * lerpU, g0[1] + (g1[1] - g0[1]) * lerpU];
+    }
+    return { name, member: record.owner[name], start: scene.aircraft[name].start, goal: dynGoal, goalMotion: motion,
+             state: record.collisions.some((line) => line.ep === ep && line.aircraft === name && line.t <= at) ? 'crashed' : value(row, 'state'),
+             arrived: record.events.some((line) => line.ep === ep && line.event.kind === 'arrived' && line.event.aircraft === name && line.t <= at),
+             north: lerpVal(row, rowNext, 'north'), east: lerpVal(row, rowNext, 'east'), height: lerpVal(row, rowNext, 'height'),
+             vn: lerpVal(row, rowNext, 'velocity_north'), ve: lerpVal(row, rowNext, 'velocity_east'),
+             vu: lerpVal(row, rowNext, 'velocity_up'),
+             heading: lerpAngle(value(row, 'heading_deg'), rowNext ? value(rowNext, 'heading_deg') : null),
+             roll: lerpVal(row, rowNext, 'roll_deg') || 0, pitch: lerpVal(row, rowNext, 'pitch_deg') || 0,
+             camPitch: scene.cameras.has(name) ? (gimbal ? gimbal.camera_pitch_deg : -10) : null,
+             camYaw: scene.cameras.has(name) ? (gimbal ? gimbal.camera_yaw_deg : 0) : null,
+             depthSummary: depthEntry ? depthEntry.summary || null : null,
+             battery: value(row, 'battery_percent'), command: given ? given.command.action : null, trail,
+             vehicle: (sample.vehicle || {})[name] || null,
+             sees: (((sample.sensed || {})[name] || {}).contacts || []).filter((c) => c.north !== undefined).map((c) => [c.north, c.east, c.height || 0]) };
+  });
+  const place = Object.fromEntries(aircraft.map((a) => [a.name, a])), stations = {};
+  for (const name of Object.keys(scene.stations)) {
+    stations[name] = { tracks: sample.tracked ? (sample.tracked[name] || []).map((row) => ({ aircraft: row.aircraft, north: row.north, east: row.east, height: row.height }))
+      : ((sample.tracks || {})[name] || []).filter((found) => place[found]).map((found) => ({ aircraft: found, north: place[found].north, east: place[found].east, height: place[found].height })) };
+  }
+  return { t: at, ep, epTime, episodesTotal: record.episodes.length, backend: scene.backend, clockMode: scene.clock, lockstepWaiting: [],
+           phase: ended ? 'ended' : epEnded ? 'episode_ended' : 'flying', paused: !playing && !ended, stalled: false,
+           verdict: ended ? record.verdict.verdict : null, aircraft, stations, waiting: {},
+           events: record.events.filter((line) => line.t <= at).map((line) => ({ t: line.t, ep: line.ep, text: line.event.text, members: line.event.members })),
+           commands: record.commands.filter((line) => line.t <= at).map((line) => ({ t: line.t, ep: line.ep, member: line.member, text: `${line.command.aircraft} ${line.command.action}` })),
+           said: record.said.filter((line) => line.t <= at), wall: sample.at };
+}
+function fromLive(state) {
+  return { t: state.total_sim_time ?? state.sim_time, ep: state.episode || 1, epTime: state.sim_time, episodesTotal: state.episode || 1,
+           backend: state.backend || scene.backend, clockMode: state.clock || scene.clock, lockstepWaiting: state.lockstep_waiting || [],
+           phase: state.phase, paused: state.paused, stalled: state.stalled, verdict: state.verdict, wall: undefined,
+           aircraft: state.aircraft.map((a) => ({ name: a.name, member: a.member, start: a.start, goal: a.goal, goalMotion: a.goal_motion || scene.aircraft[a.name]?.goalMotion || null,
+             state: a.state, arrived: a.arrived, north: a.north, east: a.east,
+             height: a.height, vn: a.velocity_north, ve: a.velocity_east, vu: a.velocity_up, heading: a.heading_deg, roll: a.roll_deg || 0, pitch: a.pitch_deg || 0,
+             camPitch: a.camera_pitch_deg ?? null, camYaw: a.camera_yaw_deg ?? null, depthSummary: a.depth_summary || null,
+             battery: a.battery_percent, command: a.command, trail: a.trail || [], sees: a.sees || [], vehicle: a.vehicle || null })),
+           stations: Object.fromEntries(Object.entries(state.stations).map(([name, station]) => [name, { tracks: station.tracks }])),
+           waiting: Object.fromEntries(Object.entries(state.members).map(([member, held]) => [member, held.waiting])),
+           events: state.events.map((e) => ({ t: e.sim_time, text: e.text, members: e.members })),
+           commands: (state.commands || []).map((c) => ({ t: c.sim_time, member: c.member, text: `${c.aircraft} ${c.action}` })), said: radio };
+}
+
+function seatAt(member, at) {
+  const held = record.flight.members[member], sample = record.samples[Math.max(0, lastBy(record.samples, 't', at))];
+  const ep = sample.ep || episodeAt(at).ep;
+  const read = (what) => lastWhere(record.reads, (line) => line.member === member && line.what === what && line.t <= at);
+  const status = read('status'), tracks = read('tracks');
+  const brief = record.briefs[member] || null;
+  const aircraft = held.aircraft.map((name) => {
+    const mine = now.aircraft.find((a) => a.name === name), sensed = (sample.sensed || {})[name] || null;
+    const given = lastWhere(record.commands, (line) => line.ep === ep && line.command.aircraft === name && line.t <= at), kept = sample.commanded ? sample.commanded[name] || null : undefined;
+    const after = given && lastWhere(record.events, (line) => line.ep === ep && line.event.kind === 'command' && line.event.aircraft === name && line.t >= given.t && line.t <= at);
+    const movingGoal = Boolean(((brief && brief.your_aircraft) || {})[name]?.moving_goal);
+    return { ...mine, movingGoal, distance: Math.hypot(mine.north - mine.goal[0], mine.east - mine.goal[1]),
+             agl: sensed && sensed.agl_m !== undefined ? sensed.agl_m : null,
+             command: kept !== undefined ? ordered(kept) : given ? ordered({ ...given.command, since: given.t, status: !after ? null : / finished /.test(after.event.text) ? 'done' : 'failed' }) : null,
+             obstacles: sensed ? sensed.obstacles : null, contacts: sensed ? sensed.contacts : null };
+  });
+  const stations = held.radar_stations.map((name) => ({ name, position: scene.stations[name].position, range: scene.stations[name].range,
+    tracks: sample.tracked ? (sample.tracked[name] || []).map((row) => ({ ...row, aircraft: shownName(member, row.aircraft, at) }))
+      : sample.tracks ? now.aircraft.filter((a) => (sample.tracks[name] || []).includes(a.name)).map((a) => ({ aircraft: shownName(member, a.name, at), north: a.north, east: a.east, height: a.height,
+          speed: Math.hypot(a.vn, a.ve), seen_seconds_ago: 0 })) : null }));
+  return { member, brief, aircraft, stations, kept: record.reads.length > 0,
+           clockState: { mode: scene.clock, episode: ep, waitingFor: [] },
+           read: { status: status ? { at: status.t, got: status.got } : null, tracks: tracks ? { at: tracks.t, got: tracks.got } : null, marks: record.marks[member] || { status: [], tracks: [] } },
+           events: record.events.filter((line) => line.event.members.includes(member) && line.t <= at).map((line) => ({ t: line.t, text: line.event.text })),
+           commands: record.commands.filter((line) => line.member === member && line.t <= at).map((line) => ({ t: line.t, text: `${line.command.aircraft} ${line.command.action}` })),
+           said: record.said.filter((line) => line.member === member && line.t <= at),
+           picture: Object.fromEntries(held.aircraft.map((name) => [name, lastWhere(record.pictures, (line) => line.ep === ep && line.aircraft === name && line.t <= at)])),
+           depth: Object.fromEntries(held.aircraft.map((name) => [name, lastWhere(record.depths || [], (line) => line.ep === ep && line.aircraft === name && line.t <= at)])) };
+}
+function ordered(given) {
+  if (!given) return null;
+  const detail = Object.entries(given).filter(([key]) => !['action', 'status', 'since', 'aircraft'].includes(key)).map(([key, value]) => `${key} ${Array.isArray(value) ? value.map((part) => (Array.isArray(part) ? '(' + part.join(', ') + ')' : part)).join(' → ') : value}`).join(' · ');
+  return { action: given.action, status: given.status ? String(given.status).split(':')[0] : null, why: String(given.status || '').split(': ')[1] || '', since: given.since, detail };
+}
+function seatLive(found) {
+  const summaries = found.depth_summaries || {};
+  const aircraft = found.status.aircraft.map((a) => ({ name: a.aircraft, member: found.member, state: a.state, arrived: a.arrived, north: a.north, east: a.east, height: a.height,
+    agl: a.agl_m ?? null, camPitch: a.camera_pitch_deg ?? null, camYaw: a.camera_yaw_deg ?? null, depthSummary: summaries[a.aircraft] || null,
+    movingGoal: Boolean(((found.brief && found.brief.your_aircraft) || {})[a.aircraft]?.moving_goal),
+    vn: a.velocity_north, ve: a.velocity_east, vu: a.velocity_up, heading: a.heading_deg, roll: a.roll_deg, pitch: a.pitch_deg, battery: a.battery_percent, goal: a.goal,
+    start: scene.aircraft[a.aircraft].start, distance: a.distance_to_goal, command: ordered(a.command),
+    obstacles: a.obstacles, contacts: a.contacts, trail: (now.aircraft.find((mine) => mine.name === a.aircraft) || {}).trail || [] }));
+  const stations = Object.entries(found.tracks.stations).map(([name, rows]) => ({ name, position: scene.stations[name].position, range: scene.stations[name].range, tracks: rows }));
+  const last = (what) => (found.read[what].at === null || found.read[what].at === undefined ? null : { at: found.read[what].at, got: null });
+  const cs = found.clock_state || {};
+  return { member: found.member, brief: found.brief, aircraft, stations, kept: true,
+           clockState: { mode: cs.mode || scene.clock, episode: cs.episode || 1, waitingFor: cs.waiting_for || [] },
+           read: { status: last('status'), tracks: last('tracks'), marks: { status: found.read.status.recent || [], tracks: found.read.tracks.recent || [] } },
+           events: found.events.map((e) => ({ t: e.sim_time, text: e.text })), commands: found.commands.map((c) => ({ t: c.sim_time, text: `${c.aircraft} ${c.action}` })),
+           said: radio.filter((line) => line.member === found.member), picture: {}, depth: {} };
+}
+
+function request(body) {
+  if (parent !== window) parent.postMessage({ hutian: body }, '*');
+}
+function openSeat(member, name) {
+  chosen = member;
+  focus = name || null;
+  craft = null;
+  look.yaw = look.pitch = 0;
+  if (member === null && name && scene && scene.aircraft && scene.aircraft[name]) {
+    cam.follow = name;
+    selected = name;
+    cam.dist = Math.min(cam.dist, 30);
+    cam.fitted = true;
+  }
+  seat = (chosen && record) ? seatAt(chosen, moment) : null;
+  settle();
+  if (now && scene) fill();
+  request({ open: member, hint: name || null });
+}
+function seek(at) {
+  if (embedded) return request({ seek: at });
+  if (record) { moment = clamp(at, 0, record.end); playing = false; }
+}
+function told() {
+  const asked = new URLSearchParams(location.hash.slice(1));
+  lang = asked.get('lang') === 'en' ? 'en' : 'zh';
+  scheme = asked.get('scheme') === 'light' ? 'light' : 'dark';
+  ink = INKS[scheme];
+  document.documentElement.dataset.scheme = scheme;
+  document.documentElement.lang = lang;
+  embedded = asked.get('embedded') === '1';
+  document.body.classList.toggle('embedded', embedded);
+  if ($('backboard')) $('backboard').style.display = (embedded || parent !== window) ? 'none' : '';
+  for (const node of document.querySelectorAll('[data-zh]')) node.textContent = T(node.dataset.zh, node.dataset.en);
+  if (asked.has('member') || embedded) {
+    const rawMem = asked.get('member') || '';
+    const wanted = !rawMem ? null : (scene && scene.members[rawMem] ? rawMem : (scene ? (Object.keys(scene.members || {})[0] || null) : null));
+    if (wanted !== chosen) { chosen = wanted; seat = (wanted && record) ? seatAt(wanted, moment) : null; craft = null; look.yaw = look.pitch = 0; }
+  }
+  const hint = asked.get('hint');
+  if (scene && hint !== hinted) {
+    hinted = hint;
+    if (hint && chosen) { focus = hint; craft = null; }
+    if (hint && !chosen && scene.aircraft[hint]) { cam.follow = hint; selected = hint; cam.dist = 90; cam.target = [0, 0, 0]; cam.fitted = true; }
+  }
+  if (record && asked.has('t')) { moment = clamp(Number(asked.get('t')) || 0, 0, record.end); playing = false; }
+  settle();
+}
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => { const size = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / size, a[1] / size, a[2] / size]; };
+const G = (north, east, height) => [east, height, -north];
+function perspective(fov, aspect, near, far) {
+  const f = 1 / Math.tan((fov * RAD) / 2), depth = near - far;
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / depth, -1, 0, 0, (2 * far * near) / depth, 0];
+}
+function lookAt(eye, centre, up) {
+  const z = unit(sub(eye, centre)), x = unit(cross(up, z)), y = cross(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1];
+}
+function mul(a, b) {
+  const out = new Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) out[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  return out;
+}
+function onScreen(matrix, point, width, height) {
+  const w = matrix[3] * point[0] + matrix[7] * point[1] + matrix[11] * point[2] + matrix[15];
+  if (w <= 0.05) return null;
+  const x = (matrix[0] * point[0] + matrix[4] * point[1] + matrix[8] * point[2] + matrix[12]) / w;
+  const y = (matrix[1] * point[0] + matrix[5] * point[1] + matrix[9] * point[2] + matrix[13]) / w;
+  return [((x + 1) / 2) * width, ((1 - y) / 2) * height, w];
+}
+function fit(canvas) {
+  const ratio = window.devicePixelRatio || 1, box = canvas.getBoundingClientRect();
+  const width = Math.max(1, Math.round(box.width * ratio)), height = Math.max(1, Math.round(box.height * ratio));
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  return [box.width, box.height, ratio];
+}
+function pen(canvas) {
+  const [width, height, ratio] = fit(canvas), c = canvas.getContext('2d');
+  c.setTransform(ratio, 0, 0, ratio, 0, 0);
+  c.clearRect(0, 0, width, height);
+  c.font = '11.5px system-ui, sans-serif';
+  return [c, width, height];
+}
+function makeGL(canvas) {
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+  if (!gl) return null;
+  const shader = (type, source) => { const made = gl.createShader(type); gl.shaderSource(made, source); gl.compileShader(made); return made; };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec4 c;uniform mat4 m;varying vec4 v;void main(){v=c;gl_Position=m*vec4(p,1.0);}'));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec4 v;void main(){gl_FragColor=v;}'));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  const at = { p: gl.getAttribLocation(program, 'p'), c: gl.getAttribLocation(program, 'c'), m: gl.getUniformLocation(program, 'm') }, held = {};
+  let lastMat = null;
+  return {
+    begin(sky, matrix) {
+      fit(canvas);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(sky[0], sky[1], sky[2], 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      lastMat = new Float32Array(matrix);
+      gl.useProgram(program);
+      gl.uniformMatrix4fv(at.m, false, lastMat);
+    },
+    glass(on) {
+      if (on) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
+    },
+    part(name, data, lines, key) {
+      gl.useProgram(program);
+      if (lastMat) gl.uniformMatrix4fv(at.m, false, lastMat);
+      gl.disableVertexAttribArray(2);
+      const buffer = held[name] || (held[name] = { id: gl.createBuffer(), key: null, count: 0, filled: false });
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer.id);
+      if (key === undefined || buffer.key !== key || !buffer.filled) {
+        const made = typeof data === 'function' ? data() : data;
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(made), key === undefined ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+        buffer.key = key === undefined ? null : key; buffer.count = made.length / 7; buffer.filled = true;
+      }
+      gl.enableVertexAttribArray(at.p);
+      gl.vertexAttribPointer(at.p, 3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(at.c);
+      gl.vertexAttribPointer(at.c, 4, gl.FLOAT, false, 28, 12);
+      if (buffer.count) gl.drawArrays(lines ? gl.LINES : gl.TRIANGLES, 0, buffer.count);
+    },
+  };
+}
+function mesher() {
+  const tris = [], lines = [], glass = [];
+  const put = (list, p, c, a) => list.push(p[0], p[1], p[2], c[0], c[1], c[2], a);
+  const made = {
+    tris, lines, glass,
+    tri(a, b, c, colour, alpha = 1, list = tris) { put(list, a, colour, alpha); put(list, b, colour, alpha); put(list, c, colour, alpha); },
+    quad(a, b, c, d, colour, alpha = 1, list = tris) { made.tri(a, b, c, colour, alpha, list); made.tri(a, c, d, colour, alpha, list); },
+    line(a, b, colour, alpha = 1) { put(lines, a, colour, alpha); put(lines, b, colour, alpha); },
+    ring(north, east, height, radius, colour, alpha = 1, steps = 40) {
+      for (let i = 0; i < steps; i++) {
+        const one = (i / steps) * 2 * Math.PI, two = ((i + 1) / steps) * 2 * Math.PI;
+        made.line(G(north + radius * Math.cos(one), east + radius * Math.sin(one), height), G(north + radius * Math.cos(two), east + radius * Math.sin(two), height), colour, alpha);
+      }
+    },
+    orientedBox(ptAt, x0, x1, y0, y1, z0, z1, colour) {
+      made.quad(ptAt(x0, y0, z1), ptAt(x0, y1, z1), ptAt(x1, y1, z1), ptAt(x1, y0, z1), tone(colour, 1.15));
+      made.quad(ptAt(x0, y0, z0), ptAt(x0, y1, z0), ptAt(x1, y1, z0), ptAt(x1, y0, z0), tone(colour, 0.65));
+      made.quad(ptAt(x1, y0, z0), ptAt(x1, y1, z0), ptAt(x1, y1, z1), ptAt(x1, y0, z1), tone(colour, 1.0));
+      made.quad(ptAt(x0, y0, z0), ptAt(x0, y1, z0), ptAt(x0, y1, z1), ptAt(x0, y0, z1), tone(colour, 0.82));
+      made.quad(ptAt(x0, y1, z0), ptAt(x1, y1, z0), ptAt(x1, y1, z1), ptAt(x0, y1, z1), tone(colour, 0.92));
+      made.quad(ptAt(x0, y0, z0), ptAt(x1, y0, z0), ptAt(x1, y0, z1), ptAt(x0, y0, z1), tone(colour, 0.78));
+    },
+    octa(centre, radius, colour, alpha = 1) {
+      const [n, e, h] = centre, tips = [G(n + radius, e, h), G(n, e + radius, h), G(n - radius, e, h), G(n, e - radius, h)];
+      for (let i = 0; i < 4; i++) {
+        made.tri(G(n, e, h + radius), tips[i], tips[(i + 1) % 4], tone(colour, 1.1), alpha);
+        made.tri(G(n, e, h - radius), tips[(i + 1) % 4], tips[i], tone(colour, 0.7), alpha);
+      }
+    },
+    airframe(a, size, colour, info) {
+      const parts = info.parts, place = attitudeOf(a, info), scale = 1.0;
+      const lift = Math.max(0, -Math.min(...parts.map((part) => part.pos[2] - (part.half ? part.half[2] : part.radius || 0)))) * scale;
+      const centre = [a.north, a.east, a.height + lift], body = (p) => {
+        const w = place([p[0] * scale, p[1] * scale, p[2] * scale]);
+        return G(centre[0] + w[0], centre[1] + w[1], centre[2] + w[2]);
+      };
+      const tilt = ((a.vehicle || {}).tilt_deg || 0) * RAD, rotors = info.rotors || [];
+      for (const part of parts) {
+        if (part.shape === 'box') {
+          const yaw = (part.yaw_deg || 0) * RAD, [hx, hy, hz0] = part.half, hz = part.part === 'hull' && rotors.length > 0 && !info.wing ? Math.min(hz0, 0.4 * Math.max(hx, hy)) : hz0;
+          const at = (x, y, z) => body([part.pos[0] + x * Math.cos(yaw) - y * Math.sin(yaw), part.pos[1] + x * Math.sin(yaw) + y * Math.cos(yaw), part.pos[2] + z]);
+          made.orientedBox(at, -hx, hx, -hy, hy, -hz, hz, part.part === 'hull' ? colour : tone(colour, 0.8));
+        } else if (part.shape === 'disk') {
+          const used = (rotors[part.rotor] || {}).use, axis = used === 'tilt' ? [Math.sin(tilt), 0, Math.cos(tilt)] : part.axis;
+          const ref = Math.abs(axis[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0], u = unit(cross(axis, ref)), v = cross(axis, u), steps = 14;
+          for (let i = 0; i < steps; i++) {
+            const one = (i / steps) * 2 * Math.PI, two = ((i + 1) / steps) * 2 * Math.PI, r = part.radius;
+            const rim = (t) => body([part.pos[0] + r * (u[0] * Math.cos(t) + v[0] * Math.sin(t)), part.pos[1] + r * (u[1] * Math.cos(t) + v[1] * Math.sin(t)), part.pos[2] + r * (u[2] * Math.cos(t) + v[2] * Math.sin(t))]);
+            made.tri(body(part.pos), rim(one), rim(two), tone(colour, 0.55), 0.45, made.glass);
+            made.line(rim(one), rim(two), tone(colour, 1.2), 0.9);
+          }
+        } else if (part.shape === 'sphere') {
+          const w = place(part.pos.map((x) => x * scale));
+          made.octa([centre[0] + w[0], centre[1] + w[1], centre[2] + w[2]], part.radius * scale, tone(colour, 0.6));
+        }
+      }
+      const held = (a.vehicle || {}).payload;
+      if (held && info.payload_parts) {
+        const radius = Math.max(info.payload_parts[0].radius, size * 0.12);
+        made.line(G(...centre), G(held[0], held[1], held[2]), tone(colour, 1.3), 0.9);
+        made.octa(held, radius, [0.95, 0.55, 0.2]);
+      }
+      return scale;
+    },
+    frustum(a, size, colour) {
+      const given = scene.aircraft[a.name].sensors.camera || {}, depth = given.depth || {};
+      const reach = Math.min(depth.max_m || 25, 45), half = ((given.fov_deg || 90) / 2) * RAD, aspect = (given.height || 360) / (given.width || 640);
+      const basis = computeGimbalWorldBasisNEH(a.heading || 0, a.pitch || 0, a.roll || 0, a.camYaw || 0, a.camPitch || 0, [0.15, 0, -0.05]);
+      const { ahead, right, up } = basis;
+      const tanH = Math.tan(half), tanV = tanH * aspect;
+      const camN = a.north + basis.offsetNEH[0], camE = a.east + basis.offsetNEH[1], camH = Math.max(0.18, a.height + basis.offsetNEH[2]);
+      const floorZ = 0.03, eye = G(camN, camE, camH);
+      const corner = (sx, sy) => {
+        const dir = unit([ahead[0] + right[0] * sx * tanH + up[0] * sy * tanV, ahead[1] + right[1] * sx * tanH + up[1] * sy * tanV, ahead[2] + right[2] * sx * tanH + up[2] * sy * tanV]);
+        let d = reach;
+        if (dir[2] < -1e-4) {
+          const th = (floorZ - camH) / dir[2];
+          if (th > 0.05 && th < d) d = th;
+        }
+        return G(camN + dir[0] * d, camE + dir[1] * d, Math.max(floorZ, camH + dir[2] * d));
+      };
+      const ends = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+      for (let i = 0; i < 4; i++) { made.line(eye, ends[i], colour, 0.45); made.line(ends[i], ends[(i + 1) % 4], colour, 0.78); }
+    },
+    dart(a, size, colour) {
+      const turn = (a.heading || 0) * RAD, ahead = [Math.cos(turn), Math.sin(turn)], across = [-ahead[1], ahead[0]];
+      const at = (along, side, up) => G(a.north + ahead[0] * along * size + across[0] * side * size, a.east + ahead[1] * along * size + across[1] * side * size, a.height + up * size);
+      made.tri(at(1, 0, 0), at(-0.7, 0.6, 0), at(-0.4, 0, 0), colour);
+      made.tri(at(1, 0, 0), at(-0.4, 0, 0), at(-0.7, -0.6, 0), colour);
+      made.tri(at(0.1, 0, 0), at(-0.7, 0, 0.45), at(-0.7, 0, 0), colour.map((part) => part * 0.75));
+    },
+  };
+  return made;
+}
+const tone = (colour, by) => colour.map((part) => Math.min(1, part * by));
+const NOSE_UP_T = (p) => [-p[2], p[1], p[0]];
+function attitudeOf(a, info) {
+  const y = (a.heading || 0) * RAD, pt = (a.pitch || 0) * RAD, r = (a.roll || 0) * RAD;
+  const cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(pt), sp = Math.sin(pt), cr = Math.cos(r), sr = Math.sin(r);
+  const m = [[cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr], [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr], [-sp, cp * sr, cp * cr]];
+  const hover = info.vtol_type === 'tailsitter' && ((a.vehicle || {}).mode || 'multicopter') !== 'fixed_wing';
+  return (p) => {
+    const q = hover ? NOSE_UP_T(p) : p, f = [q[0], -q[1], -q[2]];
+    const ned = [0, 1, 2].map((i) => m[i][0] * f[0] + m[i][1] * f[1] + m[i][2] * f[2]);
+    return [ned[0], ned[1], -ned[2]];
+  };
+}
+function reachOf(parts) {
+  let far = 0.05;
+  for (const part of parts) far = Math.max(far, Math.hypot(...part.pos) + (part.half ? Math.max(...part.half) : part.radius || 0));
+  return far;
+}
+function builtinFrame(kind) {
+  const count = { quadrotor: 4, hexarotor: 6 }[kind];
+  if (!count) return null;
+  const arm = kind === 'quadrotor' ? 0.25 : 0.32, radius = kind === 'quadrotor' ? 0.12 : 0.14, first = kind === 'quadrotor' ? 45 : 30, parts = [];
+  parts.push({ shape: 'box', part: 'hull', pos: [0, 0, 0], half: kind === 'quadrotor' ? [0.175, 0.175, 0.07] : [0.224, 0.224, 0.09] });
+  for (let i = 0; i < count; i++) {
+    const turn = first + (360 / count) * i, t = turn * RAD;
+    parts.push({ shape: 'box', part: 'arm', pos: [(arm / 2) * Math.cos(t), (arm / 2) * Math.sin(t), 0], half: [arm / 2, 0.015, 0.015], yaw_deg: turn });
+    parts.push({ shape: 'disk', part: 'rotor', pos: [arm * Math.cos(t), arm * Math.sin(t), 0.05], radius, axis: [0, 0, 1], rotor: i });
+  }
+  return { parts, rotors: [] };
+}
+function vehicleRows(a) {
+  const v = a.vehicle || {}, kind = scene.aircraft[a.name] ? scene.aircraft[a.name].airframe : null, rows = [];
+  if (kind) rows.push([T('机型', 'Airframe'), kind]);
+  if (v.mode) rows.push([T('模态', 'Mode'), v.mode]);
+  if (v.airspeed_m_s !== undefined) rows.push([T('空速', 'Airspeed'), v.airspeed_m_s.toFixed(1) + ' m/s' + (v.stalled && v.mode === 'fixed_wing' && a.state === 'flying' ? T(' · 失速', ' · stalled') : '')]);
+  if (v.power_w !== undefined) rows.push([T('功率', 'Power'), v.power_w.toFixed(0) + ' W']);
+  if (v.tilt_deg !== undefined) rows.push([T('倾转', 'Tilt'), v.tilt_deg.toFixed(0) + '°']);
+  if (v.swing_deg !== undefined) rows.push([T('吊挂摆角', 'Payload swing'), v.swing_deg.toFixed(0) + '°']);
+  if ((shownScale[a.name] || 1) >= 1.5) rows.push([T('画面放大', 'Drawn at'), '×' + Math.round(shownScale[a.name])]);
+  return rows;
+}
+function frameOf(a) {
+  const kind = scene.aircraft[a.name] ? scene.aircraft[a.name].airframe : null;
+  if (!kind) return null;
+  if (scene.airframes && scene.airframes[kind] && scene.airframes[kind].parts) return scene.airframes[kind];
+  return builtinFrame(kind);
+}
+
+function gateSpanBoxes() {
+  return (scene.gates || []).map((g) => {
+    const [gn, ge, gh] = g.position;
+    const hw = (g.width_m || 3) / 2, hh = (g.height_m || 3) / 2, bar = (g.thickness_m || 0.3) / 2;
+    const span = Math.max(hw, bar) + bar;
+    return {
+      name: g.name || '',
+      gn,
+      ge,
+      gh,
+      hw,
+      hh,
+      bar,
+      north: [gn - span, gn + span],
+      east: [ge - span, ge + span],
+      bottom: Math.max(0, gh - hh - 2 * bar),
+      top: gh + hh + 2 * bar,
+    };
+  });
+}
+function isGateFootprint(b, gBoxes) {
+  if (!b || !b.north || !b.east) return false;
+  if (typeof b.name === 'string' && /-(?:top|bottom|left|right)$/i.test(b.name)) {
+    const prefix = b.name.replace(/-(?:top|bottom|left|right)$/i, '');
+    if (!gBoxes.length || gBoxes.some((gb) => gb.name === prefix)) return true;
+  }
+  const bn0 = b.north[0], bn1 = b.north[1], be0 = b.east[0], be1 = b.east[1];
+  const bcN = (bn0 + bn1) * 0.5, bcE = (be0 + be1) * 0.5;
+  const bSpanN = bn1 - bn0, bSpanE = be1 - be0;
+  return gBoxes.some((gb) => {
+    if (Math.abs(bn0 - gb.north[0]) < 0.08 && Math.abs(be0 - gb.east[0]) < 0.08 && Math.abs(b.top - gb.top) < 0.08) return true;
+    if (Math.abs(bcN - gb.gn) < 0.16 && Math.abs(bcE - gb.ge) < 0.16 && Math.abs(bSpanN - bSpanE) < 0.16) {
+      const expSpan = gb.hw * 2 + gb.bar * 2;
+      if (Math.abs(bSpanN - expSpan) < 0.9 && Math.abs((b.top || 0) - gb.top) < 0.9) return true;
+    }
+    return false;
+  });
+}
+
+function extent() {
+  let north = [Infinity, -Infinity], east = [Infinity, -Infinity];
+  const take = (n, e) => { north = [Math.min(north[0], n), Math.max(north[1], n)]; east = [Math.min(east[0], e), Math.max(east[1], e)]; };
+  for (const a of Object.values(scene.aircraft)) {
+    take(a.start[0], a.start[1]); take(a.goal[0], a.goal[1]);
+    if (a.goalMotion) {
+      const p = a.goalMotion.period_s || 20;
+      for (let k = 0; k <= 8; k++) { const gp = goalAtTime(a.goalMotion, (p * k) / 8); if (gp) take(gp[0], gp[1]); }
+    }
+  }
+  for (const g of scene.gates || []) take(g.position[0], g.position[1]);
+  for (const a of now ? now.aircraft : []) { take(a.north, a.east); if (a.goal) take(a.goal[0], a.goal[1]); }
+  if (north[0] === Infinity) take(0, 0);
+  return { north: [north[0] - 45, north[1] + 45], east: [east[0] - 45, east[1] + 45] };
+}
+function fitWorld() {
+  const area = extent();
+  const cN = (area.north[0] + area.north[1]) / 2, cE = (area.east[0] + area.east[1]) / 2;
+  const firstAc = Object.values(scene.aircraft)[0];
+  if (firstAc && firstAc.start && firstAc.goal) {
+    const dn = firstAc.goal[0] - firstAc.start[0], de = firstAc.goal[1] - firstAc.start[1];
+    if (Math.hypot(dn, de) > 2.5) {
+      cam.yaw = (((Math.atan2(de, dn) / RAD) + 24) % 360 + 360) % 360;
+    }
+    cam.target = [firstAc.start[0] * 0.25 + cN * 0.75, firstAc.start[1] * 0.25 + cE * 0.75, 0];
+  } else {
+    cam.target = [cN, cE, 0];
+  }
+  cam.pitch = 38;
+  cam.dist = Math.max(60, Math.max(area.north[1] - area.north[0], area.east[1] - area.east[0]) * 1.10);
+  cam.fitted = true;
+}
+function ground() {
+  const area = extent(), made = mesher(), reach = 400, gBoxes = gateSpanBoxes();
+  const n0 = Math.floor((area.north[0] - reach) / 20) * 20, n1 = Math.ceil((area.north[1] + reach) / 20) * 20;
+  const e0 = Math.floor((area.east[0] - reach) / 20) * 20, e1 = Math.ceil((area.east[1] + reach) / 20) * 20;
+  const hasMov = fallbackHasMovingGoal || Object.values(scene.aircraft).some((x) => Boolean(x.goalMotion));
+  const sem = classifyTaskSemanticScene(`${scene.name || ''} ${RUN_ID}`, fallbackSuiteId, hasMov);
+  const floorC = (sem.isMaritime && !scene.boxes.length) ? [0.81, 0.89, 0.95] : (sem.isForest ? [0.87, 0.915, 0.875] : ink.ground);
+  const gridC = (sem.isMaritime && !scene.boxes.length) ? [0.64, 0.77, 0.87] : ink.grid;
+  made.quad(G(n0, e0, -0.08), G(n0, e1, -0.08), G(n1, e1, -0.08), G(n1, e0, -0.08), floorC);
+  for (let n = n0; n <= n1; n += 20) made.line(G(n, e0, 0), G(n, e1, 0), gridC, n % 100 === 0 ? 1 : 0.55);
+  for (let e = e0; e <= e1; e += 20) made.line(G(n0, e, 0), G(n1, e, 0), gridC, e % 100 === 0 ? 1 : 0.55);
+  const spanN = Math.max(20, area.north[1] - area.north[0] - 90), spanE = Math.max(20, area.east[1] - area.east[0] - 90);
+  for (const b of layer.buildings ? scene.boxes : []) {
+    if (b.top <= 0.5 || isGateFootprint(b, gBoxes)) continue;
+    const low = Math.max(0, b.bottom || 0), [s, n] = b.north, [w, e] = b.east, top = b.top, c = ink.wall;
+    const isOuter = ((n - s) > spanN * 0.56 || (e - w) > spanE * 0.56) && low < 0.5;
+    if (sem.isForest && !isOuter && appendForestObstacle3D(made, b, true)) continue;
+    made.quad(G(s, w, top), G(s, e, top), G(n, e, top), G(n, w, top), tone(c, 1.18));
+    made.quad(G(n, w, low), G(n, e, low), G(n, e, top), G(n, w, top), tone(c, 0.9));
+    made.quad(G(s, w, low), G(s, e, low), G(s, e, top), G(s, w, top), tone(c, 0.72));
+    made.quad(G(s, e, low), G(n, e, low), G(n, e, top), G(s, e, top), tone(c, 1));
+    made.quad(G(s, w, low), G(n, w, low), G(n, w, top), G(s, w, top), tone(c, 0.82));
+    for (const [a, z] of [[G(s, w, top), G(s, e, top)], [G(s, e, top), G(n, e, top)], [G(n, e, top), G(n, w, top)], [G(n, w, top), G(s, w, top)]]) made.line(a, z, tone(c, 1.45), 0.8);
+  }
+  for (const g of layer.gates ? (scene.gates || []) : []) {
+    const [gn, ge, gh] = g.position;
+    const hw = (g.width_m || 3) / 2, hh = (g.height_m || 3) / 2, bar = Math.max(0.14, (g.thickness_m || 0.3) / 2);
+    const turn = (g.heading_deg || 0) * RAD, fn = Math.cos(turn), fe = Math.sin(turn), rn = -fe, re = fn;
+    const pt = (along, right, up) => G(gn + fn * along + rn * right, ge + fe * along + re * right, gh + up);
+    const gc = ink.gate;
+    made.orientedBox(pt, -bar, bar, -hw - 2 * bar, -hw, -hh - 2 * bar, hh + 2 * bar, gc);
+    made.orientedBox(pt, -bar, bar, hw, hw + 2 * bar, -hh - 2 * bar, hh + 2 * bar, gc);
+    made.orientedBox(pt, -bar, bar, -hw - 2 * bar, hw + 2 * bar, hh, hh + 2 * bar, gc);
+    made.orientedBox(pt, -bar, bar, -hw - 2 * bar, hw + 2 * bar, -hh - 2 * bar, -hh, gc);
+    made.line(G(gn + rn * (-hw), ge + re * (-hw), 0.04), G(gn + rn * hw, ge + re * hw, 0.04), gc, 0.75);
+    made.line(G(gn, ge, 0.04), G(gn + fn * 2.2, ge + fe * 2.2, 0.04), gc, 0.9);
+    made.line(G(gn + fn * 2.2, ge + fe * 2.2, 0.04), G(gn + fn * 1.4 + rn * 0.7, ge + fe * 1.4 + re * 0.7, 0.04), gc, 0.9);
+    made.line(G(gn + fn * 2.2, ge + fe * 2.2, 0.04), G(gn + fn * 1.4 - rn * 0.7, ge + fe * 1.4 - re * 0.7, 0.04), gc, 0.9);
+  }
+  return made;
+}
+let earth = null, earthKey = '';
+function earthNow() {
+  const area = extent(), key = [scheme, layer.buildings, layer.gates, scene.boxes.length, (scene.gates || []).length, Math.round(area.north[0] / 40), Math.round(area.north[1] / 40), Math.round(area.east[0] / 40), Math.round(area.east[1] / 40)].join('|');
+  if (key !== earthKey) { earth = ground(); earthKey = key; }
+  return key;
+}
+const placeOf = (given) => [given[0], given[1], given[2] || 0];
+const hue = (a) => (a.state === 'crashed' ? RED : tint[a.member] || ink.low);
+
+const glWorld = makeGL($('gl'));
+const cadWorld = createCadWebGLContext($('gl'));
+const shownScale = {};
+
+function resolveCadAirframeKind(a, idx = 0) {
+  const explicit = (scene && scene.aircraft && scene.aircraft[a.name] && scene.aircraft[a.name].airframe) || fallbackAirframeMap[a.name];
+  if (explicit) return explicit;
+  return fallbackAirframesList[idx] || fallbackAirframesList[0] || 'quadrotor';
+}
+
+function computeCadDisplayScale(afId) {
+  return computeTruePhysicalCadScale(afId);
+}
+let picks = [];
+function drawWorld() {
+  const [width, height] = fit($('gl'));
+  if (!cam.fitted) fitWorld();
+  const followed = cam.follow && now.aircraft.find((a) => a.name === cam.follow);
+  if (followed) cam.target = [followed.north, followed.east, followed.height];
+  const turn = cam.yaw * RAD, tilt = clamp(cam.pitch, 2, 89.4) * RAD, t = cam.target;
+  const eye = [t[0] - cam.dist * Math.cos(tilt) * Math.cos(turn), t[1] - cam.dist * Math.cos(tilt) * Math.sin(turn), t[2] + cam.dist * Math.sin(tilt)];
+  const matrix = mul(perspective(46, width / height, Math.max(0.12, cam.dist * 0.02), cam.dist * 12 + 2500), lookAt(G(...eye), G(...t), [0, 1, 0]));
+  const made = mesher();
+  for (const a of now.aircraft) {
+    const afKind = resolveCadAirframeKind(a);
+    const physSpan = PHYSICAL_AIRFRAME_SPAN_M[afKind] || 0.72;
+    const colour = hue(a), here = G(a.north, a.east, a.height);
+    if (layer.trails && a.trail.length) {
+      const fullPts = [...a.trail, [a.north, a.east, a.height]];
+      const ribHalfW = clamp(cam.dist * 0.0014, 0.08, 0.22);
+      appendRibbonTrail3D(made, fullPts, null, colour, ribHalfW, { hasTime: false, alpha: 0.92, dropCurtain: true });
+    }
+    made.line(here, G(a.north, a.east, 0), colour, 0.45);
+    made.ring(a.north, a.east, 0.04, physSpan * 0.5, colour, 0.72, 24);
+    let goalHdg = 0;
+    if (a.goalMotion) {
+      const spanT = a.goalMotion.period_s || 20, steps = 48;
+      for (let k = 0; k < steps; k++) {
+        const g0 = goalAtTime(a.goalMotion, (spanT * k) / steps), g1 = goalAtTime(a.goalMotion, (spanT * (k + 1)) / steps);
+        if (g0 && g1) made.line(G(g0[0], g0[1], 0.08), G(g1[0], g1[1], 0.08), [0.12, 0.52, 0.40], 0.55);
+      }
+      const gNext = goalAtTime(a.goalMotion, (now.epTime || now.t || 0) + 0.4);
+      if (gNext && Math.hypot(gNext[0] - a.goal[0], gNext[1] - a.goal[1]) > 0.01) {
+        goalHdg = Math.atan2(gNext[1] - a.goal[1], gNext[0] - a.goal[0]) / RAD;
+      }
+    }
+    const hasMovHere = Boolean(a.goalMotion || fallbackHasMovingGoal);
+    const semHere = classifyTaskSemanticScene(`${scene.name || ''} ${RUN_ID}`, fallbackSuiteId, hasMovHere);
+    const gRad = Math.max(1.8, scene.rules.goal_radius_m || 2.6);
+    if (hasMovHere && semHere.isConvoy) {
+      appendConvoyTruck3D(made, a.goal[0], a.goal[1], goalHdg, gRad);
+    } else if (hasMovHere && semHere.isMaritime) {
+      appendMaritimeBarge3D(made, a.goal[0], a.goal[1], goalHdg, gRad, now.t || 0);
+    } else {
+      made.ring(a.goal[0], a.goal[1], 0.06, gRad, colour, 0.92);
+      made.line(G(a.goal[0], a.goal[1], 0), G(a.goal[0], a.goal[1], 14), colour, 0.52);
+    }
+    made.ring(a.start[0], a.start[1], 0.06, 1.2, colour, 0.4, 16);
+    const cadScale = computeCadDisplayScale(afKind);
+    a.magnified = 1.0;
+    shownScale[a.name] = cadScale;
+    if (!cadReady || !cadWorld) {
+      const info = frameOf(a);
+      if (info) made.airframe(a, physSpan, colour, info);
+      else made.dart(a, Math.max(0.35, physSpan * 0.6), colour);
+    }
+    if (layer.sensing && a.camPitch !== null && scene.cameras.has(a.name)) made.frustum(a, physSpan, colour);
+    if (layer.sensing) {
+      for (const seen of a.sees) made.line(here, G(...seen), colour, 0.85);
+      for (const kind of ['lidar', 'radar']) {
+        const range = (scene.aircraft[a.name].sensors[kind] || {}).range_m;
+        if (range) made.ring(a.north, a.east, a.height, range, colour, kind === 'lidar' ? 0.4 : 0.2, 72);
+      }
+    }
+  }
+  for (const [name, station] of Object.entries(scene.stations)) {
+    const p = placeOf(station.position), top = G(p[0], p[1], p[2] + 6);
+    made.line(G(p[0], p[1], 0), top, ink.mark, 0.8);
+    made.ring(p[0], p[1], 0.06, 3, ink.mark, 0.6, 24);
+    if (!layer.coverage) continue;
+    if (station.range) made.ring(p[0], p[1], 0.06, station.range, ink.mark, 0.35, 140);
+    for (const track of now.stations[name].tracks) made.line(top, G(track.north, track.east, track.height || 0), ink.mark, 0.3);
+  }
+  if (glWorld) {
+    const key = earthNow();
+    glWorld.begin(ink.sky, matrix);
+    glWorld.part('earth', () => earth.tris, false, key);
+    glWorld.part('earthlines', () => earth.lines, true, key);
+    glWorld.part('tris', made.tris, false);
+    if (cadReady && cadWorld) {
+      const vpF32 = new Float32Array(matrix);
+      const eyeGl = G(...eye);
+      const spinT = (playing ? performance.now() * 0.022 : moment * 9.0) + 0.6;
+      now.aircraft.forEach((a, idx) => {
+        const afKind = resolveCadAirframeKind(a, idx);
+        const cadScale = shownScale[a.name] || computeCadDisplayScale(afKind);
+        const veh = a.vehicle || {};
+        const cadSpec = getCadManifest()?.airframes?.[afKind];
+        const minZ = (cadSpec?.groundZ || 0.18) * cadScale;
+        cadWorld.drawCadAircraft(afKind, {
+          north: a.north,
+          east: a.east,
+          height: Math.max(minZ, a.height),
+          heading: a.heading || 0,
+          pitch: a.pitch || 0,
+          roll: a.roll || 0,
+          tiltDeg: veh.tilt_deg !== undefined ? veh.tilt_deg : (afKind === 'tiltrotor' ? 28 : 0),
+          cruiseMode: veh.mode === 'fixed_wing',
+          swingRad: ((veh.swing_deg || 0) * Math.PI) / 180,
+          rotorPhase: (a.state === 'landed' || a.state === 'crashed') ? 0.5 : spinT,
+          gimbalYaw: a.camYaw || 0,
+          gimbalPitch: a.camPitch !== null && a.camPitch !== undefined ? a.camPitch : -12,
+          scale: cadScale,
+        }, vpF32, eyeGl, {
+          tint: hue(a),
+          tintMix: a.state === 'crashed' ? 0.62 : 0.16,
+          drawPayload: afKind === 'slung_quad',
+        });
+      });
+    }
+    glWorld.glass(true);
+    glWorld.part('earthglass', () => earth.glass, false, key);
+    glWorld.part('glass', made.glass, false);
+    glWorld.part('lines', made.lines, true);
+    glWorld.glass(false);
+  }
+  const [c, w, h] = pen($('over'));
+  if (!glWorld) flat(c, w, h);
+  picks = [];
+  const tag = tags(c, w, h, [[6, 6, 236, 38], [Math.max(0, w - 60), 12, 50, 50], [6, Math.max(0, h - 64), 340, 58]]);
+  for (const g of glWorld && layer.gates && layer.labels ? (scene.gates || []) : []) {
+    const topH = g.position[2] + (g.height_m || 3) / 2 + 1.0;
+    const found = onScreen(matrix, G(g.position[0], g.position[1], topH), w, h);
+    if (found) tag('⛩ ' + g.name, found[0], found[1] - 10, scheme === 'dark' ? '#f29f4b' : '#b8540a', true, [found[0], found[1]]);
+  }
+  for (const [name, station] of Object.entries(glWorld ? scene.stations : {})) {
+    const p = placeOf(station.position), found = onScreen(matrix, G(p[0], p[1], p[2] + 6), w, h);
+    if (found && layer.labels) tag('📡 ' + name, found[0] + 10, found[1] - 10, ink.muted, false, [found[0], found[1]]);
+  }
+  const acCount = glWorld ? now.aircraft.length : 0;
+  for (const a of glWorld ? now.aircraft : []) {
+    const found = onScreen(matrix, G(a.north, a.east, a.height), w, h);
+    if (!found) continue;
+    picks.push({ name: a.name, x: found[0], y: found[1] });
+    if (a.name === selected) {
+      c.strokeStyle = colors[a.member] || ink.text;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.arc(found[0], found[1], 13, 0, 7);
+      c.stroke();
+    } else if (cam.dist > 16) {
+      c.strokeStyle = colors[a.member] || ink.text;
+      c.lineWidth = 1.3;
+      c.setLineDash([3, 2.5]);
+      c.beginPath();
+      c.arc(found[0], found[1], 9.5, 0, 7);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    if (layer.labels) {
+      const goal = onScreen(matrix, G(a.goal[0], a.goal[1], a.goalMotion ? 3.2 : 14), w, h);
+      if (goal) tag((a.goalMotion ? '⚑↻ ' : '⚑ ') + (acCount > 1 ? a.name : T('终点', 'GOAL')), goal[0], goal[1] - 8, colors[a.member] || ink.muted, true, [goal[0], goal[1]]);
+      tag(`${a.name} ${a.height.toFixed(1)}m`, found[0] + 14, found[1] - 12, ink.text, false, [found[0], found[1]]);
+    }
+  }
+  const north = cam.yaw * RAD, cx = w - 34, cy = 38;
+  c.strokeStyle = ink.ring; c.fillStyle = ink.face; c.globalAlpha = 0.85; c.beginPath(); c.arc(cx, cy, 20, 0, 7); c.fill(); c.globalAlpha = 1; c.stroke();
+  c.save(); c.translate(cx, cy); c.rotate(-north); c.fillStyle = ink.text;
+  c.beginPath(); c.moveTo(0, -15); c.lineTo(5, 3); c.lineTo(0, -1); c.lineTo(-5, 3); c.closePath(); c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink.muted; c.fillText('N', 0, 11); c.restore(); c.textAlign = 'left';
+  document.body.dataset.cam = [cam.yaw.toFixed(1), cam.pitch.toFixed(1), cam.dist.toFixed(1)].join(',');
+  document.body.dataset.drawn = String(picks.length);
+  document.body.dataset.gates = String(layer.gates ? (scene.gates || []).length : 0);
+}
+function flat(c, w, h) {
+  const scale = Math.min(w, h) / (cam.dist * 1.2), at = (north, east) => [w / 2 + (east - cam.target[1]) * scale, h / 2 - (north - cam.target[0]) * scale];
+  const gBoxes = gateSpanBoxes();
+  for (const b of layer.buildings ? scene.boxes : []) {
+    if (isGateFootprint(b, gBoxes)) continue;
+    const [x0, y0] = at(b.north[1], b.east[0]), [x1, y1] = at(b.north[0], b.east[1]);
+    c.fillStyle = ink.ring; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  for (const g of layer.gates ? (scene.gates || []) : []) {
+    const [gn, ge] = g.position, hw = (g.width_m || 3) / 2, turn = (g.heading_deg || 0) * RAD;
+    const rn = -Math.sin(turn), re = Math.cos(turn);
+    const [lx, ly] = at(gn - rn * hw, ge - re * hw), [rx, ry] = at(gn + rn * hw, ge + re * hw), [cx, cy] = at(gn, ge);
+    c.strokeStyle = scheme === 'dark' ? '#f29f4b' : '#b8540a'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(lx, ly); c.lineTo(rx, ry); c.stroke(); c.lineWidth = 1;
+    if (layer.labels) { c.fillStyle = c.strokeStyle; c.fillText('⛩ ' + g.name, cx + 6, cy - 8); }
+  }
+  for (const a of now.aircraft) {
+    const [x, y] = at(a.north, a.east), [gx, gy] = at(a.goal[0], a.goal[1]);
+    c.strokeStyle = c.fillStyle = a.state === 'crashed' ? '#f25f5c' : colors[a.member] || ink.muted;
+    if (a.goalMotion) {
+      const spanT = a.goalMotion.period_s || 20;
+      c.globalAlpha = 0.4; c.beginPath();
+      for (let k = 0; k <= 36; k++) { const gp = goalAtTime(a.goalMotion, (spanT * k) / 36); const q = at(gp[0], gp[1]); if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
+      c.stroke(); c.globalAlpha = 1;
+    }
+    c.setLineDash([3, 3]); c.beginPath(); c.arc(gx, gy, 6, 0, 7); c.stroke(); c.setLineDash([]);
+    if (layer.trails) { c.globalAlpha = 0.5; c.beginPath(); a.trail.forEach((p, i) => { const q = at(p[0], p[1]); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.stroke(); c.globalAlpha = 1; }
+    c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill();
+    picks.push({ name: a.name, x, y });
+    c.fillStyle = ink.text; c.textBaseline = 'middle'; if (layer.labels) c.fillText(`${a.name} ${a.height.toFixed(0)}m`, x + 9, y - 8);
+  }
+}
+
+function handle(target, moved, clicked, wheeled) {
+  let down = null;
+  target.addEventListener('contextmenu', (event) => event.preventDefault());
+  target.addEventListener('pointerdown', (event) => {
+    if (event.target !== target && event.target.tagName !== 'CANVAS') return;
+    down = { x: event.clientX, y: event.clientY, far: 0, pan: event.button !== 0 || event.shiftKey };
+    target.setPointerCapture(event.pointerId);
+  });
+  target.addEventListener('pointermove', (event) => {
+    if (!down) return;
+    const dx = event.clientX - down.x, dy = event.clientY - down.y;
+    down.x = event.clientX; down.y = event.clientY; down.far += Math.abs(dx) + Math.abs(dy);
+    if (down.far > 3) moved(dx, dy, down.pan);
+  });
+  target.addEventListener('pointerup', (event) => {
+    const box = target.getBoundingClientRect();
+    if (down && down.far <= 3 && clicked) clicked(event.clientX - box.left, event.clientY - box.top);
+    down = null;
+  });
+  target.addEventListener('pointercancel', () => { down = null; });
+  if (wheeled) target.addEventListener('wheel', (event) => { event.preventDefault(); wheeled(event.deltaY); }, { passive: false });
+}
+handle($('stage'), (dx, dy, pan) => {
+  if (pan) {
+    const turn = cam.yaw * RAD, by = cam.dist / 520;
+    cam.follow = null;
+    cam.target = [cam.target[0] + (Math.cos(turn) * dy + Math.sin(turn) * dx) * by, cam.target[1] + (Math.sin(turn) * dy - Math.cos(turn) * dx) * by, cam.target[2]];
+  } else { cam.yaw = (cam.yaw - dx * 0.35 + 360) % 360; cam.pitch = clamp(cam.pitch + dy * 0.3, 3, 89); }
+  toolbar();
+}, (x, y) => {
+  let best = null;
+  for (const pick of picks) { const far = Math.hypot(pick.x - x, pick.y - y); if (far < 18 && (!best || far < best.far)) best = { name: pick.name, far }; }
+  selected = best ? best.name : null;
+  pressed = null;
+  fillWorld(true);
+}, (delta) => { cam.dist = clamp(cam.dist * Math.exp(delta * 0.0012), 1.4, 4000); });
+$('views').addEventListener('click', (event) => {
+  const view = event.target.dataset && event.target.dataset.view;
+  if (!view) return;
+  if (view === 'top') { cam.pitch = 89; cam.yaw = 0; }
+  if (view === 'free') { cam.follow = null; if (cam.pitch > 80) { cam.pitch = 34; cam.yaw = 35; } }
+  if (view === 'fit') { cam.follow = null; fitWorld(); }
+  toolbar();
+});
+$('follow').addEventListener('change', () => { cam.follow = $('follow').value || null; if (cam.follow) { selected = cam.follow; cam.dist = Math.min(cam.dist, 9); } toolbar(); fillWorld(true); });
+$('layers').addEventListener('change', (event) => { layer[event.target.dataset.layer] = event.target.checked; });
+function toolbar() {
+  if (!scene) return;
+  put('follow', `<option value="">${T('跟着…', 'Follow…')}</option>` + Object.keys(scene.aircraft).map((name) => `<option value="${esc(name)}"${cam.follow === name ? ' selected' : ''}>${T('跟着 ', 'Follow ')}${esc(name)}</option>`).join(''));
+  for (const button of $('views').querySelectorAll('button')) button.classList.toggle('on', (button.dataset.view === 'top' && cam.pitch >= 88) || (button.dataset.view === 'free' && cam.pitch < 88 && !cam.follow));
+  const shownLayers = Object.keys(layer).filter((name) => name !== 'gates' || (scene.gates && scene.gates.length));
+  put('layers', shownLayers.map((name) => `<label><input type="checkbox" data-layer="${name}"${layer[name] ? ' checked' : ''}>${word('layers', name)}</label>`).join(''));
+}
+
+function stamp(line) {
+  return line.t === null || line.t === undefined ? (line.at ? new Date(line.at * 1000).toLocaleTimeString() : '') : line.t.toFixed(1);
+}
+function fillWorld(force) {
+  if (!scene || !now) return;
+  const sides = Object.fromEntries(Object.keys(scene.members).map((member) => [member, sideOf(member)]));
+  const lockWait = new Set(now.lockstepWaiting || []);
+  put('sidetabs', `<button id="fold" title="${T('收起或展开', 'Fold or unfold')}">${$('side').classList.contains('shut') ? '‹' : '›'}</button>`
+    + Object.keys(WORDS.side).map((tab) => `<button data-tab="${tab}" class="${tab === sideTab ? 'on' : ''}">${word('side', tab)}${tab === 'events' ? ' ' + now.events.length : tab === 'commands' ? ' ' + now.commands.length : tab === 'said' ? ' ' + now.said.length : ''}</button>`).join(''));
+  let body = '';
+  if (sideTab === 'members') {
+    body = Object.entries(scene.members).map(([name, held]) => `<div class="item pick" data-seat="${esc(name)}"><span class="dot" style="background:${colors[name]}"></span><span><b>${esc(name)}</b> <span class="muted">${sides[name] ? esc(T(sides[name] + ' 方 · ', sides[name] + ' side · ')) : ''}${esc([...held.aircraft, ...held.radar_stations].join(SEP()))}${lockWait.has(name) ? T(' · 待步进', ' · step pending') : now.waiting[name] ? T(' · 在等', ' · waiting') : ''}</span></span><span style="flex:1"></span><span class="muted">${T('进座舱 ›', 'Its seat ›')}</span></div>`).join('');
+  } else if (sideTab === 'aircraft') {
+    body = '<table class="list">' + now.aircraft.map((a) => `<tr class="pick" data-pick="${esc(a.name)}"><td><span class="dot" style="background:${colors[a.member]}"></span> ${esc(a.name)}</td><td class="muted">${word('states', a.state)}${a.arrived ? T(' · 已到', ' · arrived') : ''}</td><td class="n">${a.height.toFixed(1)} m</td><td class="n">${Math.hypot(a.vn, a.ve).toFixed(1)} m/s</td><td class="n muted">${a.battery === null || a.battery === undefined ? '' : a.battery.toFixed(0) + '%'}</td><td class="muted">${esc(a.command || '')}</td></tr>`).join('') + '</table>'
+      + Object.entries(scene.stations).map(([name]) => `<div class="item"><span>${esc(name)}</span><span class="muted">${now.stations[name].tracks.map((t) => `${esc(t.aircraft)} ${(t.height || 0).toFixed(0)}m`).join(SEP()) || T('没有航迹', 'no tracks')}</span></div>`).join('');
+  } else if (sideTab === 'events') {
+    body = now.events.slice(-120).reverse().map((e) => `<div class="item jump" data-seek="${e.t}"><time>${e.t.toFixed(1)}</time><span>${esc(e.text)} <span class="muted">→ ${esc(e.members.join(SEP()))}</span></span></div>`).join('') || `<div class="muted">${T('还没有事件', 'No event yet')}</div>`;
+  } else if (sideTab === 'commands') {
+    body = now.commands.slice(-120).reverse().map((e) => `<div class="item jump" data-seek="${e.t}"><time>${e.t.toFixed(1)}</time><span class="dot" style="background:${colors[e.member]}"></span><span>${esc(e.member)} <span class="muted">${esc(e.text)}</span></span></div>`).join('') || `<div class="muted">${T('还没有指令', 'No command yet')}</div>`;
+  } else {
+    body = now.said.slice(-120).reverse().map((e) => `<div class="item"><time>${stamp(e)}</time><span class="dot" style="background:${colors[e.member] || ink.muted}"></span><span><b>${esc(e.member)}</b>${T('：', ': ')}${esc(e.text)}</span></div>`).join('') || `<div class="muted">${T('这里没有成员说的话', 'Nothing members said is here')}</div>`;
+  }
+  if (force) written.delete('sidebody');
+  put('sidebody', body);
+  const a = selected && now.aircraft.find((found) => found.name === selected);
+  $('card').style.display = a ? 'block' : 'none';
+  if (!a) return;
+  put('cardhead', `<span class="dot" style="background:${colors[a.member]}"></span>${esc(a.name)} <span class="muted">${esc(a.member)}${sides[a.member] ? ' · ' + esc(sides[a.member]) : ''}</span>`);
+  put('cardrows', [[T('状态', 'State'), word('states', a.state) + (a.arrived ? T(' · 已到', ' · arrived') : '')], [T('高度', 'Height'), a.height.toFixed(1) + ' m'], [T('速度', 'Speed'), Math.hypot(a.vn, a.ve).toFixed(1) + ' m/s'],
+       [T('航向', 'Heading'), a.heading.toFixed(0) + '°'], [T('电量', 'Battery'), a.battery === null || a.battery === undefined ? '—' : a.battery.toFixed(0) + '%'],
+       [T('离目标', 'To its goal'), Math.hypot(a.north - a.goal[0], a.east - a.goal[1]).toFixed(1) + ' m' + (a.goalMotion ? T(' · 移动', ' · moving') : '')], [T('指令', 'Command'), a.command || '—'],
+       ...vehicleRows(a)]
+      .map(([k, v]) => `<div class="row"><span class="muted">${k}</span><span class="num">${esc(v)}</span></div>`).join(''));
+  put('cardacts', `<button data-act="follow">${cam.follow === a.name ? T('不跟了', 'Stop following') : T('跟着它', 'Follow it')}</button><button data-act="seat">${T('进它的座舱', 'Its cockpit')}</button>`);
+}
+$('side').addEventListener('click', (event) => {
+  const tab = event.target.closest('[data-tab]'), seatOf = event.target.closest('[data-seat]'), pick = event.target.closest('[data-pick]'), jump = event.target.closest('[data-seek]');
+  if (event.target.id === 'fold') $('side').classList.toggle('shut');
+  if (tab) sideTab = tab.dataset.tab;
+  if (seatOf) return openSeat(seatOf.dataset.seat, null);
+  if (pick) selected = pick.dataset.pick;
+  if (jump) seek(Number(jump.dataset.seek));
+  pressed = null;
+  fillWorld(true);
+});
+$('card').addEventListener('click', (event) => {
+  const act = event.target.dataset && event.target.dataset.act;
+  if (act === 'follow') { cam.follow = cam.follow === selected ? null : selected; if (cam.follow) cam.dist = Math.min(cam.dist, 9); pressed = null; toolbar(); fillWorld(true); }
+  if (act === 'seat') openSeat(scene.aircraft[selected].member, selected);
+});
+
+const RANGES = [15, 30, 60, 120, 240];
+const glOut = makeGL($('gl2'));
+const cadOut = createCadWebGLContext($('gl2'));
+let fov = 72, camShown = '', snowAt = 0;
+const bearingTo = (from, to) => (Math.atan2(to[1] - from.east, to[0] - from.north) / RAD + 360) % 360;
+function things() {
+  return [...seat.aircraft.map((a) => ({ name: a.name, aircraft: a })), ...seat.stations.map((s) => ({ name: s.name, station: s }))];
+}
+function focused() {
+  const found = things();
+  return found.find((item) => item.name === craft) || found.find((item) => item.name === focus) || found[0] || null;
+}
+function known(a) {
+  if (a.obstacles !== null && a.obstacles !== undefined) return { obstacles: a.obstacles, contacts: a.contacts || [], age: 0 };
+  const got = seat.read.status && seat.read.status.got ? seat.read.status.got.aircraft.find((row) => row.aircraft === a.name) : null;
+  return got ? { obstacles: got.obstacles || [], contacts: got.contacts || [], age: now.t - seat.read.status.at } : null;
+}
+function tracksOf(station) {
+  if (station.tracks !== null) return { rows: station.tracks, age: 0 };
+  const got = seat.read.tracks && seat.read.tracks.got ? seat.read.tracks.got.stations[station.name] : null;
+  return got ? { rows: got, age: now.t - seat.read.tracks.at } : null;
+}
+function staleNote(found, never, absent) {
+  if (found === null) return record && !record.sensing && !record.reads.length ? absent || T('这份记录里没有它的感知', 'This record does not hold what it perceived') : never;
+  return found.age > 0 ? T(`记录里没有每一刻的感知，这是它 ${found.age.toFixed(1)} 秒前读到的`, `The record does not hold every moment's perception; this is what it read ${found.age.toFixed(1)} s ago`) : '';
+}
+
+function drawScope(a) {
+  const [c, w, h] = pen($('scope')), cx = w / 2, cy = h / 2 + 8, R = Math.max(20, Math.min(w, h) / 2 - 24), up = northUp ? 0 : a.heading + look.yaw, found = known(a), tag = tags(c, w, h, [[4, 2, 130, 22], [Math.max(0, w - 120), 2, 116, 24]]);
+  const at = (bearing, distance) => { const turn = (bearing - up) * RAD, r = (Math.min(distance, scopeRange) / scopeRange) * R; return [cx + r * Math.sin(turn), cy - r * Math.cos(turn)]; };
+  c.strokeStyle = ink.ring; c.fillStyle = ink.muted; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const part of [1 / 3, 2 / 3, 1]) {
+    const rr = R * part;
+    c.beginPath(); c.arc(cx, cy, rr, 0, 7); c.stroke();
+    c.fillText((scopeRange * part).toFixed(0) + 'm', cx + rr * 0.707, cy - rr * 0.707);
+  }
+  for (const [bearing, name] of [[0, 'N'], [90, 'E'], [180, 'S'], [270, 'W']]) { const turn = (bearing - up) * RAD; c.fillText(name, cx + (R + 11) * Math.sin(turn), cy - (R + 11) * Math.cos(turn)); }
+  for (const item of found ? found.obstacles : []) {
+    if (item.distance > scopeRange) continue;
+    const r = (item.distance / scopeRange) * R, from = (item.bearing_deg - 15 - up - 90) * RAD, to = (item.bearing_deg + 15 - up - 90) * RAD, blocks = item.rises_to >= a.height - 1;
+    c.strokeStyle = blocks ? (scheme === 'dark' ? '#e08a3c' : '#c8691a') : ink.muted; c.lineWidth = blocks ? 4 : 2; c.globalAlpha = found.age > 0 ? 0.55 : 1;
+    c.beginPath(); c.arc(cx, cy, r, from, to); c.stroke(); c.globalAlpha = 1; c.lineWidth = 1;
+  }
+  const goalAt = Math.hypot(a.goal[0] - a.north, a.goal[1] - a.east), goalTo = bearingTo(a, a.goal), [gx, gy] = at(goalTo, goalAt);
+  c.strokeStyle = c.fillStyle = colors[seat.member] || ink.text;
+  if (goalAt <= scopeRange) { c.setLineDash([3, 3]); c.beginPath(); c.arc(gx, gy, 7, 0, 7); c.stroke(); c.setLineDash([]); }
+  else { const turn = (goalTo - up) * RAD; c.save(); c.translate(cx + R * Math.sin(turn), cy - R * Math.cos(turn)); c.rotate(turn); c.beginPath(); c.moveTo(0, -9); c.lineTo(5, 2); c.lineTo(-5, 2); c.closePath(); c.fill(); c.restore(); }
+  tag((a.movingGoal ? '⚑↻ ' : '⚑ ') + goalAt.toFixed(0) + 'm', clamp(gx, 30, w - 30), clamp(gy + 16, 14, h - 8), colors[seat.member] || ink.text, true);
+  for (const other of seat.aircraft) {
+    if (other.name === a.name) continue;
+    const [x, y] = at(bearingTo(a, [other.north, other.east]), Math.hypot(other.north - a.north, other.east - a.east));
+    c.beginPath(); c.arc(x, y, 4, 0, 7); c.stroke(); tag(other.name, x, y - 11, colors[seat.member] || ink.text, true);
+  }
+  for (const item of found ? found.contacts : []) {
+    if (item.bearing_deg === undefined || item.distance === undefined) continue;
+    const [x, y] = at(item.bearing_deg, item.distance), old = (item.seen_seconds_ago || 0) + found.age;
+    c.fillStyle = c.strokeStyle = scheme === 'dark' ? '#f27e7e' : '#c62f2c'; c.globalAlpha = clamp(1 - old / 8, 0.35, 1);
+    c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + 6, y); c.lineTo(x, y + 6); c.lineTo(x - 6, y); c.closePath(); c.fill();
+    tag(`${item.contact} ${item.distance.toFixed(0)}m${old > 0.4 ? ' · ' + old.toFixed(1) + 's' : ''}`, clamp(x, 44, w - 44), y - 13, ink.text, true); c.globalAlpha = 1;
+  }
+  const speed = Math.hypot(a.vn, a.ve), nose = (a.heading - up) * RAD;
+  if (speed > 0.2) { const turn = (Math.atan2(a.ve, a.vn) / RAD - up) * RAD, far = Math.min(R, (speed / 6) * (R / 2)); c.strokeStyle = ink.text; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + far * Math.sin(turn), cy - far * Math.cos(turn)); c.stroke(); }
+  c.save(); c.translate(cx, cy); c.rotate(nose); c.fillStyle = colors[seat.member] || ink.text; c.beginPath(); c.moveTo(0, -10); c.lineTo(6, 7); c.lineTo(0, 3); c.lineTo(-6, 7); c.closePath(); c.fill(); c.restore();
+  c.textAlign = 'left';
+  $('scopenote').textContent = staleNote(found, T('它还没有读过感知', 'It has read no perception yet'));
+  $('scope').dataset.shown = found ? `${found.obstacles.length},${found.contacts.length}` : 'none';
+}
+function drawMini() {
+  const [c, w, h] = pen($('mini')), tag = tags(c, w, h, [[4, 2, 220, 22]]);
+  let north = [Infinity, -Infinity], east = [Infinity, -Infinity];
+  const take = (n, e) => { north = [Math.min(north[0], n), Math.max(north[1], n)]; east = [Math.min(east[0], e), Math.max(east[1], e)]; };
+  for (const a of seat.aircraft) { take(a.north, a.east); take(a.goal[0], a.goal[1]); take(a.start[0], a.start[1]); }
+  for (const s of seat.stations) take(s.position[0], s.position[1]);
+  const briefGates = (seat.brief && seat.brief.gates) || [];
+  for (const g of briefGates) take(g.position[0], g.position[1]);
+  if (north[0] === Infinity) take(0, 0);
+  const centre = mini.centre || [(north[0] + north[1]) / 2, (east[0] + east[1]) / 2];
+  const scale = mini.scale || Math.min((w - 150) / Math.max(20, east[1] - east[0]), (h - 80) / Math.max(20, north[1] - north[0]));
+  mini.used = scale;
+  const at = (n, e) => [w / 2 + (e - centre[1]) * scale, h / 2 - (n - centre[0]) * scale];
+  c.textBaseline = 'middle';
+  const step = [5, 10, 20, 50, 100, 200, 500].find((size) => size * scale >= 34) || 500;
+  c.strokeStyle = ink.ring; c.globalAlpha = 0.6;
+  for (let n = Math.floor((centre[0] - h / 2 / scale) / step) * step; n <= centre[0] + h / 2 / scale; n += step) { const y = at(n, 0)[1]; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  for (let e = Math.floor((centre[1] - w / 2 / scale) / step) * step; e <= centre[1] + w / 2 / scale; e += step) { const x = at(0, e)[0]; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+  c.globalAlpha = 1; c.fillStyle = ink.muted; c.fillText(step + ' m', w - 42, h - 10);
+  for (const g of briefGates) {
+    const [gn, ge] = g.position, hw = (g.width_m || 3) / 2, turn = (g.heading_deg || 0) * RAD;
+    const rn = -Math.sin(turn), re = Math.cos(turn);
+    const [lx, ly] = at(gn - rn * hw, ge - re * hw), [rx, ry] = at(gn + rn * hw, ge + re * hw), [cx, cy] = at(gn, ge);
+    c.strokeStyle = scheme === 'dark' ? '#f29f4b' : '#b8540a'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(lx, ly); c.lineTo(rx, ry); c.stroke(); c.lineWidth = 1;
+    tag('⛩ ' + g.name, cx + 6, cy - 8, c.strokeStyle);
+  }
+  const colour = colors[seat.member] || ink.text;
+  for (const s of seat.stations) { const [x, y] = at(s.position[0], s.position[1]); c.strokeStyle = ink.muted; c.strokeRect(x - 4, y - 4, 8, 8); tag(s.name, x + 8, y, ink.muted); }
+  for (const a of seat.aircraft) {
+    c.strokeStyle = colour; c.globalAlpha = 0.5; c.beginPath();
+    a.trail.forEach((p, i) => { const q = at(p[0], p[1]); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
+    c.stroke(); c.globalAlpha = 1;
+    const [sx, sy] = at(a.start[0], a.start[1]), [gx, gy] = at(a.goal[0], a.goal[1]), [x, y] = at(a.north, a.east);
+    c.strokeRect(sx - 3, sy - 3, 6, 6); c.setLineDash([3, 3]); c.beginPath(); c.arc(gx, gy, 7, 0, 7); c.stroke(); c.setLineDash([]);
+    tag((a.movingGoal ? '⚑↻ ' : '⚑ ') + a.name, gx + 10, gy, colour);
+    c.save(); c.translate(x, y); c.rotate(a.heading * RAD); c.fillStyle = a.state === 'crashed' ? '#f25f5c' : colour; c.beginPath(); c.moveTo(0, -9); c.lineTo(5, 6); c.lineTo(0, 3); c.lineTo(-5, 6); c.closePath(); c.fill(); c.restore();
+    tag(a.name, x + 9, y - 9, ink.text);
+  }
+  const seen = {};
+  for (const a of seat.aircraft) {
+    const found = known(a);
+    for (const item of found ? found.contacts : []) {
+      const old = (item.seen_seconds_ago || 0) + found.age;
+      if (item.north !== undefined && (!seen[item.contact] || old < seen[item.contact].old)) seen[item.contact] = { ...item, old };
+    }
+  }
+  for (const item of Object.values(seen)) {
+    const [px, py] = at(item.north, item.east);
+    c.fillStyle = scheme === 'dark' ? '#f27e7e' : '#c62f2c'; c.beginPath(); c.moveTo(px, py - 5); c.lineTo(px + 5, py); c.lineTo(px, py + 5); c.lineTo(px - 5, py); c.closePath(); c.fill();
+    tag(item.contact, px + 8, py, ink.muted);
+  }
+}
+function drawOut(a) {
+  const [width, height] = fit($('gl2')), found = known(a), colour = tint[seat.member] || ink.mark;
+  const turn = (a.heading + look.yaw) * RAD, tilt = clamp(look.pitch + (a.pitch || 0), -85, 85) * RAD, eye = [a.north, a.east, Math.max(0.4, a.height + 0.3)];
+  const ahead = [Math.cos(tilt) * Math.cos(turn), Math.cos(tilt) * Math.sin(turn), Math.sin(tilt)], lean = (a.roll || 0) * RAD;
+  const forward = unit(sub(G(eye[0] + ahead[0], eye[1] + ahead[1], eye[2] + ahead[2]), G(...eye))), side = cross(forward, [0, 1, 0]);
+  const up = [side[0] * Math.sin(lean), Math.cos(lean) + side[1] * Math.sin(lean), side[2] * Math.sin(lean)];
+  const matrix = mul(perspective(fov, width / height, 0.3, 3000), lookAt(G(...eye), G(eye[0] + ahead[0], eye[1] + ahead[1], eye[2] + ahead[2]), up));
+  const made = mesher(), n0 = Math.round(a.north / 10) * 10, e0 = Math.round(a.east / 10) * 10;
+  made.quad(G(n0 - 900, e0 - 900, -0.05), G(n0 - 900, e0 + 900, -0.05), G(n0 + 900, e0 + 900, -0.05), G(n0 + 900, e0 - 900, -0.05), ink.ground);
+  for (let d = -160; d <= 160; d += 10) { made.line(G(n0 + d, e0 - 160, 0), G(n0 + d, e0 + 160, 0), ink.grid, 0.7); made.line(G(n0 - 160, e0 + d, 0), G(n0 + 160, e0 + d, 0), ink.grid, 0.7); }
+  for (const item of found ? found.obstacles : []) {
+    const blocks = item.rises_to >= a.height - 1, c = blocks ? ink.block : ink.low, top = Math.max(1, item.rises_to), parts = 3;
+    for (let i = 0; i < parts; i++) {
+      const one = (item.bearing_deg - 15 + (30 * i) / parts) * RAD, two = (item.bearing_deg - 15 + (30 * (i + 1)) / parts) * RAD;
+      const p = [a.north + item.distance * Math.cos(one), a.east + item.distance * Math.sin(one)], q = [a.north + item.distance * Math.cos(two), a.east + item.distance * Math.sin(two)];
+      made.quad(G(p[0], p[1], 0), G(q[0], q[1], 0), G(q[0], q[1], top), G(p[0], p[1], top), tone(c, 0.9 + 0.08 * i), 1, found.age > 0 ? made.glass : made.tris);
+      made.line(G(p[0], p[1], top), G(q[0], q[1], top), tone(c, 1.3));
+    }
+  }
+  made.ring(a.goal[0], a.goal[1], 0.05, Math.max(1.5, (scene.rules || {}).goal_radius_m || 3), colour, 1);
+  made.line(G(a.goal[0], a.goal[1], 0), G(a.goal[0], a.goal[1], 40), colour, 0.8);
+  for (const other of seat.aircraft) if (other.name !== a.name && (!cadReady || !cadOut)) made.dart(other, 1.6, colour);
+  for (const item of found ? found.contacts : []) {
+    if (item.north === undefined) continue;
+    const p = [item.north, item.east, item.height || 0], s = 0.9;
+    made.tri(G(p[0], p[1], p[2] + s), G(p[0] + s, p[1], p[2]), G(p[0], p[1] + s, p[2]), RED);
+    made.tri(G(p[0], p[1], p[2] + s), G(p[0] - s, p[1], p[2]), G(p[0], p[1] - s, p[2]), RED);
+    made.tri(G(p[0], p[1], p[2] - s), G(p[0] + s, p[1], p[2]), G(p[0], p[1] - s, p[2]), tone(RED, 0.8));
+    made.tri(G(p[0], p[1], p[2] - s), G(p[0] - s, p[1], p[2]), G(p[0], p[1] + s, p[2]), tone(RED, 0.8));
+  }
+  if (glOut) {
+    glOut.begin(ink.sky, matrix);
+    glOut.part('tris', made.tris, false);
+    if (cadReady && cadOut) {
+      const vpF32 = new Float32Array(matrix);
+      const eyeGl = G(...eye);
+      seat.aircraft.forEach((other, idx) => {
+        if (other.name === a.name) return;
+        const afKind = resolveCadAirframeKind(other, idx);
+        cadOut.drawCadAircraft(afKind, {
+          north: other.north,
+          east: other.east,
+          height: Math.max(0.18, other.height),
+          heading: other.heading || 0,
+          pitch: other.pitch || 0,
+          roll: other.roll || 0,
+          rotorPhase: moment * 9.0,
+          scale: computeTruePhysicalCadScale(afKind),
+        }, vpF32, eyeGl, { tint: colour, tintMix: 0.18 });
+      });
+    }
+    glOut.glass(true);
+    glOut.part('glass', made.glass, false);
+    glOut.part('lines', made.lines, true);
+    glOut.glass(false);
+  }
+  const [c, w, h] = pen($('over2'));
+  c.textBaseline = 'middle'; c.textAlign = 'center';
+  const facing = ((a.heading + look.yaw) % 360 + 360) % 360, span = fov * (w / h) * 0.5;
+  c.fillStyle = ink.muted; c.strokeStyle = ink.muted;
+  for (let mark = 0; mark < 360 && h > 150; mark += 15) {
+    const off = ((mark - facing + 540) % 360) - 180;
+    if (Math.abs(off) > span) continue;
+    const x = w / 2 + (off / span) * (w / 2);
+    c.beginPath(); c.moveTo(x, 30); c.lineTo(x, mark % 45 === 0 ? 40 : 35); c.stroke();
+    if (mark % 45 === 0) c.fillText({ 0: 'N', 90: 'E', 180: 'S', 270: 'W' }[mark] || String(mark), x, 49);
+  }
+  c.strokeStyle = ink.text; c.beginPath(); c.moveTo(w / 2 - 12, h / 2); c.lineTo(w / 2 - 4, h / 2); c.moveTo(w / 2 + 4, h / 2); c.lineTo(w / 2 + 12, h / 2); c.moveTo(w / 2, h / 2 - 12); c.lineTo(w / 2, h / 2 - 4); c.stroke();
+  const goal = onScreen(matrix, G(a.goal[0], a.goal[1], 40), w, h);
+  if (goal) { c.fillStyle = colors[seat.member] || ink.text; c.fillText((a.movingGoal ? '⚑↻ ' : '⚑ ') + Math.hypot(a.goal[0] - a.north, a.goal[1] - a.east).toFixed(0) + 'm', goal[0], goal[1] - 9); }
+  for (const item of found ? found.contacts : []) {
+    if (item.north === undefined) continue;
+    const at = onScreen(matrix, G(item.north, item.east, (item.height || 0) + 1.6), w, h);
+    if (at) { c.fillStyle = ink.text; c.fillText(`${item.contact} ${item.distance.toFixed(0)}m`, at[0], at[1] - 8); }
+  }
+  for (const other of seat.aircraft) {
+    const at = other.name === a.name ? null : onScreen(matrix, G(other.north, other.east, other.height + 2), w, h);
+    if (at) { c.fillStyle = colors[seat.member] || ink.text; c.fillText(other.name, at[0], at[1] - 6); }
+  }
+  c.textAlign = 'left';
+  const off = Math.round(((look.yaw + 540) % 360) - 180);
+  $('outnote').textContent = [off ? T(`视线向${off > 0 ? '右' : '左'}偏了 ${Math.abs(off)}°`, `Looking ${Math.abs(off)}° to the ${off > 0 ? 'right' : 'left'} of the nose`) : '',
+    staleNote(found, T('它还没有读过感知', 'It has read no perception yet'))].filter(Boolean).join(' · ');
+}
+function drawSnow() {
+  const canvas = $('snow');
+  if (performance.now() - snowAt < 80) return;
+  snowAt = performance.now();
+  if (canvas.width !== 96) { canvas.width = 96; canvas.height = 54; }
+  const c = canvas.getContext('2d'), image = c.createImageData(96, 54);
+  for (let i = 0; i < image.data.length; i += 4) { const grey = 40 + Math.random() * 150; image.data[i] = image.data[i + 1] = image.data[i + 2] = grey; image.data[i + 3] = 255; }
+  c.putImageData(image, 0, 0);
+}
+function showCamera(a) {
+  const has = scene.cameras.has(a.name), hasDepth = scene.depthCameras.has(a.name);
+  $('cammode').style.display = hasDepth ? 'flex' : 'none';
+  const effectiveMode = hasDepth && camMode === 'depth' ? 'depth' : 'rgb';
+  for (const btn of $('cammode').querySelectorAll('button')) btn.classList.toggle('on', btn.dataset.cammode === effectiveMode);
+  $('camtag').textContent = effectiveMode === 'depth' ? T('深度', 'Depth') : T('相机', 'Camera');
+
+  let source = '', captured = null;
+  if (effectiveMode === 'depth') {
+    const dep = (seat.depth || {})[a.name] || null;
+    captured = dep;
+    source = record ? (dep && dep.file ? resolveAssetUrl(dep.file) : '') : resolveAssetUrl('camera/' + encodeURIComponent(a.name) + '.depth.png?b=' + Math.floor(performance.now() / 600));
+  } else {
+    const picture = seat.picture[a.name] || null;
+    captured = picture;
+    source = record ? (picture ? resolveAssetUrl(picture.url || picture.file) : '') : has ? resolveAssetUrl('camera/' + encodeURIComponent(a.name) + '.mjpg') : '';
+  }
+  if (source !== camShown) { camShown = source; $('cam').dataset.failed = ''; if (source) $('cam').src = source; else $('cam').removeAttribute('src'); }
+  const seen = Boolean(source) && !$('cam').dataset.failed && $('cam').naturalWidth > 0;
+  $('cam').style.display = seen ? 'block' : 'none';
+  $('snow').style.display = seen ? 'none' : 'block';
+  if (!seen) drawSnow();
+
+  const gimbalNote = has && a.camPitch !== null && a.camPitch !== undefined ? T(`云台 俯仰 ${a.camPitch.toFixed(0)}° · 偏航 ${(a.camYaw || 0).toFixed(0)}°`, `Gimbal pitch ${a.camPitch.toFixed(0)}° · yaw ${(a.camYaw || 0).toFixed(0)}°`) : '';
+  const dSum = (captured && captured.summary) || a.depthSummary || null;
+  const depthNote = hasDepth && dSum && dSum.min_m !== null && dSum.min_m !== undefined
+    ? T(`深度 近 ${dSum.min_m}m${dSum.center_m !== null && dSum.center_m !== undefined ? ' · 中 ' + dSum.center_m + 'm' : ''} · 远 ${dSum.max_m}m`,
+        `Depth min ${dSum.min_m}m${dSum.center_m !== null && dSum.center_m !== undefined ? ' · ctr ' + dSum.center_m + 'm' : ''} · max ${dSum.max_m}m`)
+    : '';
+  $('camnote').textContent = [gimbalNote, depthNote, seen
+    ? (captured ? T(`它在模拟时间 ${captured.t.toFixed(1)} 秒取的${effectiveMode === 'depth' ? '深度' : '画面'}，${(now.t - captured.t).toFixed(1)} 秒之前`,
+                     `The ${effectiveMode === 'depth' ? 'depth map' : 'picture'} it fetched at simulated time ${captured.t.toFixed(1)} s, ${(now.t - captured.t).toFixed(1)} s ago`) : '')
+    : !has ? T('没有画面：这架飞机没有配相机', 'No picture: this aircraft has no camera')
+    : effectiveMode === 'depth' && record ? T('没有深度图：到这一刻它还没有读过深度', 'No depth map: it has fetched no depth frame up to this moment')
+    : record ? T('没有画面：到这一刻它还没有取过相机画面', 'No picture: it has fetched no camera picture up to this moment')
+    : T('没有画面：相机没有给出画面', 'No picture: the camera gives none')].filter(Boolean).join(' · ');
+  $('out').dataset.camera = seen ? (effectiveMode === 'depth' ? 'depth' : 'picture') : 'snow';
+}
+$('cam').addEventListener('error', () => { $('cam').dataset.failed = '1'; });
+$('cammode').addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-cammode]');
+  if (!btn) return;
+  event.stopPropagation();
+  camMode = btn.dataset.cammode;
+  camShown = '';
+});
+
+function drawRadar(station) {
+  const [c, w, h] = pen($('radar')), found = tracksOf(station), rows = found ? found.rows : [], tag = tags(c, w, h, [[4, 2, 300, 24]]);
+  const far = Math.max(60, ...rows.map((row) => Math.hypot(row.north - station.position[0], row.east - station.position[1]) * 1.35));
+  const centre = plot.centre || [station.position[0], station.position[1]], scale = plot.scale || (Math.min(w, h) / 2 - 26) / Math.min(far, station.range || far);
+  plot.used = scale;
+  const at = (n, e) => [w / 2 + (e - centre[1]) * scale, h / 2 - (n - centre[0]) * scale], [sx, sy] = at(station.position[0], station.position[1]);
+  const step = [10, 20, 50, 100, 200, 500].find((size) => size * scale >= 44) || 500;
+  c.strokeStyle = ink.ring; c.fillStyle = ink.muted; c.textBaseline = 'middle';
+  for (let r = step; r * scale < Math.hypot(w, h); r += step) {
+    const rr = r * scale;
+    c.beginPath(); c.arc(sx, sy, rr, 0, 7); c.stroke();
+    c.fillText(r + 'm', sx + rr * 0.707 + 4, sy - rr * 0.707);
+  }
+  c.beginPath(); c.moveTo(sx, 0); c.lineTo(sx, h); c.moveTo(0, sy); c.lineTo(w, sy); c.stroke(); c.fillText('N', sx + 6, 30);
+  if (station.range) { c.setLineDash([5, 5]); c.strokeStyle = ink.muted; c.beginPath(); c.arc(sx, sy, station.range * scale, 0, 7); c.stroke(); c.setLineDash([]); }
+  c.fillStyle = colors[seat.member] || ink.text; c.beginPath(); c.moveTo(sx, sy - 8); c.lineTo(sx + 7, sy + 6); c.lineTo(sx - 7, sy + 6); c.closePath(); c.fill(); tag('📡 ' + station.name, sx + 12, sy + 12, ink.muted, false, [sx, sy]);
+  for (const row of rows) {
+    const [x, y] = at(row.north, row.east), own = Boolean(scene.aircraft[row.aircraft]) && !/^contact-/.test(row.aircraft), old = (row.seen_seconds_ago || 0) + found.age;
+    c.globalAlpha = clamp(1 - old / 8, 0.35, 1); c.strokeStyle = c.fillStyle = own ? colors[scene.aircraft[row.aircraft].member] || ink.text : scheme === 'dark' ? '#f27e7e' : '#c62f2c';
+    c.strokeRect(x - 6, y - 6, 12, 12);
+    if (row.speed && row.heading_deg !== undefined) { const turn = row.heading_deg * RAD, long = Math.min(60, row.speed * 4); c.beginPath(); c.moveTo(x, y); c.lineTo(x + long * Math.sin(turn), y - long * Math.cos(turn)); c.stroke(); }
+    tag(`${row.aircraft} ${(row.height || 0).toFixed(0)}m${old > 0.4 ? ' · ' + old.toFixed(1) + 's' : ''}`, x + 10, y - 10, ink.text, false, [x, y]); c.globalAlpha = 1;
+  }
+  $('radarnote').textContent = staleNote(found, T('它还没有读过航迹', 'It has read no tracks yet'), T('这份记录里没有它的雷达站跟到的航迹', 'This record does not hold what its radar station tracked'));
+  $('radar').dataset.shown = found ? String(rows.length) : 'none';
+}
+
+function dial(a) {
+  const horizon = clamp(a.pitch || 0, -30, 30) * 0.9, goalTurn = bearingTo(a, a.goal) - a.heading;
+  const g = (key, name, body) => `<div class="gauge" data-gauge="${key}"><div class="k">${name}</div>${body}</div>`;
+  const big = (value, unitOf, small = '') => `<div class="v">${value}<small>${unitOf}</small></div>${small ? `<div class="k">${small}</div>` : ''}`;
+  const climb = a.vu > 0.15 ? '↑' : a.vu < -0.15 ? '↓' : '';
+  return [
+    g('attitude', T('姿态', 'Attitude'), `<svg width="46" height="46" viewBox="-23 -23 46 46"><defs><clipPath id="round"><circle r="21"/></clipPath></defs><g clip-path="url(#round)"><g transform="rotate(${(-(a.roll || 0)).toFixed(1)}) translate(0 ${horizon.toFixed(1)})"><rect x="-60" y="-60" width="120" height="60" fill="${scheme === 'dark' ? '#27455f' : '#bcd6ee'}"/><rect x="-60" y="0" width="120" height="60" fill="${scheme === 'dark' ? '#4a3b2a' : '#d9c5a5'}"/><line x1="-60" x2="60" y1="0" y2="0" stroke="${ink.text}"/></g></g><circle r="21" fill="none" stroke="${ink.ring}"/><path d="M-12 0h8M4 0h8" stroke="${ink.text}" stroke-width="1.6"/></svg>`),
+    g('heading', T('航向', 'Heading'), `<svg width="46" height="46" viewBox="-23 -23 46 46"><circle r="21" fill="none" stroke="${ink.ring}"/><g transform="rotate(${(-a.heading).toFixed(1)})"><text y="-12" text-anchor="middle" font-size="9" fill="${ink.muted}">N</text><path d="M0 -21v4M21 0h-4M0 21v-4M-21 0h4" stroke="${ink.muted}"/></g><path d="M0 -9l5 13l-5 -3l-5 3z" fill="${colors[seat.member] || ink.text}"/></svg><div class="k num">${a.heading.toFixed(0)}°</div>`),
+    g('height', T('高度', 'Height'), big(a.height.toFixed(1), 'm', [a.agl !== null && a.agl !== undefined && Math.abs(a.agl - a.height) >= 0.3 ? `AGL ${a.agl.toFixed(1)} m` : '', `${climb} ${Math.abs(a.vu).toFixed(1)} m/s`.trim()].filter(Boolean).join(' · '))),
+    g('speed', T('速度', 'Speed'), big(Math.hypot(a.vn, a.ve).toFixed(1), 'm/s')),
+    g('battery', T('电量', 'Battery'), a.battery === null || a.battery === undefined ? big('—', '') : big(a.battery.toFixed(0), '%') + `<div class="bar"><i style="width:${clamp(a.battery, 0, 100)}%;background:${a.battery < 25 ? 'var(--bad)' : 'var(--good)'}"></i></div>`),
+    g('goal', T('离目标', 'To its goal'), `<div class="v">${a.distance.toFixed(0)}<small>m</small> <svg width="18" height="18" viewBox="-9 -9 18 18" style="display:inline;vertical-align:-2px"><path d="M0 -8l5 12l-5 -3l-5 3z" fill="${colors[seat.member] || ink.text}" transform="rotate(${goalTurn.toFixed(0)})"/></svg></div><div class="k">${a.arrived ? T('已到', 'arrived') : (a.movingGoal ? T('移动目标 · ', 'moving · ') : '') + word('states', a.state)}</div>`),
+    g('command', T('指令', 'Command'), a.command ? `<div class="v" style="font-size:15px" title="${esc(a.command.detail)}">${esc(a.command.action)}${a.command.detail ? ` <small>${esc(a.command.detail)}</small>` : ''}</div><div class="k" title="${esc(a.command.why)}">${a.command.status ? word('command', a.command.status) : T('记录里没有它做完没有', 'the record does not say whether it finished')}${a.command.since === undefined || a.command.since === null ? '' : ' · ' + T(`${Math.max(0, now.t - a.command.since).toFixed(1)} 秒前下的`, `given ${Math.max(0, now.t - a.command.since).toFixed(1)} s ago`)}</div>` : `<div class="v muted" style="font-size:15px">—</div><div class="k">${T('还没有下过指令', 'none given yet')}</div>`),
+  ].join('');
+}
+function briefOf(given) {
+  if (!given) return `<div class="muted">${T('这份记录里没有任务说明', 'This record does not hold the brief')}</div>`;
+  const rows = [[T('场景', 'Scene'), given.scene], [T('后端与时钟', 'Backend & clock'), `${given.backend || 'projectairsim'} · ${word('clocks', given.clock || 'awake')}`], [T('单位', 'Units'), given.units]];
+  if (Array.isArray(given.wind) && given.wind.some((v) => v)) rows.push([T('风速', 'Wind'), `${given.wind.join(', ')} m/s`]);
+  for (const [name, a] of Object.entries(given.your_aircraft || {})) rows.push([name, T(`${a.airframe ? a.airframe + ' · ' : ''}起点 ${a.start.join(', ')} → ${a.moving_goal ? '移动目标 ' : '目标 '}${a.goal.join(', ')}；传感器 ${Object.keys(a.sensors || {}).join(SEP()) || '无'}`, `${a.airframe ? a.airframe + ' · ' : ''}from ${a.start.join(', ')} to ${a.moving_goal ? 'moving goal ' : ''}${a.goal.join(', ')}; sensors ${Object.keys(a.sensors || {}).join(SEP()) || 'none'}`)]);
+  for (const [name, s] of Object.entries(given.your_radar_stations || {})) rows.push([name, T(`雷达站，位置 ${s.position.join(', ')}，量程 ${s.range_m} m`, `radar station at ${s.position.join(', ')}, range ${s.range_m} m`)]);
+  rows.push([T('规则', 'Rules'), Object.entries(given.rules || {}).map(([key, value]) => `${key} ${value}`).join(SEP())]);
+  if ((given.actions || []).length) rows.push([T('能下的指令', 'Commands it may give'), given.actions.join(SEP())]);
+  if (given.contest) rows.push([T('怎样判', 'How it is decided'), given.contest], [T('它在哪一方', 'Its side'), `${given.your_side}${T('，同一方：', '; with it: ')}${(given.on_your_side || []).join(SEP())}`]);
+  return '<dl>' + rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('') + '</dl>';
+}
+function fillSeat() {
+  const item = focused(), tower = Boolean(item && item.station), side = sideOf(seat.member);
+  document.body.dataset.seat = tower ? 'tower' : 'pilot';
+  $('seatdot').style.background = colors[seat.member] || ink.muted;
+  $('seatname').textContent = seat.member;
+  $('seatside').textContent = side ? T(side + ' 方', side + ' side') : '';
+  const cs = seat.clockState || { mode: scene.clock, episode: 1, waitingFor: [] };
+  const waitInfo = cs.mode === 'lockstep' && cs.waitingFor && cs.waitingFor.length
+    ? T(` · 等步进：${cs.waitingFor.join(SEP())}`, ` · waiting step: ${cs.waitingFor.join(SEP())}`) : '';
+  const epInfo = (now.episodesTotal || 1) > 1 || cs.episode > 1 ? T(` · 第 ${cs.episode} 轮`, ` · Ep ${cs.episode}`) : '';
+  $('seatmode').textContent = `${scene.backend} · ${word('clocks', cs.mode)}${epInfo}${waitInfo}`;
+  $('toworld').textContent = T('回到全局', 'Back to the world') + (item && item.aircraft ? T('（跟着它）', ' (following it)') : '');
+  put('seatclock', `${T('模拟时间', 'Simulated time')} <b class="num">${now.t.toFixed(1)}</b> ${T('秒', 's')}${epInfo} · ${esc($('phase').textContent)}${waitInfo}${now.verdict ? ' · ' + esc($('verdict').textContent) : ''}`);
+  const what = tower ? 'tracks' : 'status', last = seat.read[what], marks = seat.read.marks[what] || [], window = 60;
+  const ticks = marks.filter((at) => at <= now.t && at >= now.t - window).map((at) => `<line x1="${(((at - (now.t - window)) / window) * 150).toFixed(1)}" x2="${(((at - (now.t - window)) / window) * 150).toFixed(1)}" y1="2" y2="12" stroke="${ink.text}"/>`).join('');
+  put('fresh', !seat.kept ? `<span>${T('这份记录里没有它哪些时刻读了', 'This record does not hold when it read')}</span>`
+    : `<span class="${last && now.t - last.at > 5 ? 'stale' : ''}" data-read="${last ? last.at : ''}">${last ? T(`它上次读${tower ? '航迹' : '状态'}是 ${(now.t - last.at).toFixed(1)} 秒前`, `It last read its ${tower ? 'tracks' : 'status'} ${(now.t - last.at).toFixed(1)} s ago`) : T(`它还没有读过${tower ? '航迹' : '状态'}`, `It has not read its ${tower ? 'tracks' : 'status'} yet`)}</span>`
+      + `<svg id="marks" viewBox="0 0 150 14"><line x1="0" x2="150" y1="12.5" y2="12.5" stroke="${ink.ring}"/>${ticks}</svg><span>${T(`最近 ${window} 秒读了 ${marks.filter((at) => at <= now.t && at >= now.t - window).length} 次`, `${marks.filter((at) => at <= now.t && at >= now.t - window).length} reads in the last ${window} s`)}</span>`);
+  const all = things();
+  put('craft', all.map((found) => `<button data-craft="${esc(found.name)}" class="${item && found.name === item.name ? 'on' : ''}"><b>${esc(found.name)}</b><span class="muted num" data-live="${esc(found.name)}"></span></button>`).join(''));
+  for (const node of $('craft').querySelectorAll('[data-live]')) {
+    const found = all.find((one) => one.name === node.dataset.live), a = found && found.aircraft;
+    if (found) node.textContent = a ? [word('states', a.state) + (a.arrived ? T(' · 已到', ' · arrived') : ''), a.height.toFixed(0) + ' m', Math.hypot(a.vn, a.ve).toFixed(1) + ' m/s', a.battery === null || a.battery === undefined ? '' : a.battery.toFixed(0) + '%'].filter(Boolean).join(' · ')
+      : T('雷达站', 'radar station') + ' · ' + (tracksOf(found.station) || { rows: [] }).rows.length + T(' 条航迹', ' tracks');
+  }
+  $('windowbox').classList.toggle('small', big === 'camera');
+  $('cambox').classList.toggle('small', big === 'sensor');
+  $('swap').textContent = big === 'sensor' ? T('相机放大', 'Camera large') : T('窗外放大', 'Window large');
+  $('centre').style.display = big === 'sensor' ? '' : 'none';
+  $('outcap').textContent = tower ? T('雷达屏 · 北朝上 · 拖动平移，滚轮缩放，双击复位', 'Radar screen · north up · drag to move, wheel to zoom, double-click to reset')
+    : big === 'camera' ? (scene.depthCameras.has(item.aircraft.name) && camMode === 'depth' ? T('深度相机', 'Depth camera') : T('相机', 'Camera'))
+    : T('窗外，按它的传感器画 · 拖动转视线', 'Out of the window, drawn from its sensors · drag to look around');
+  $('scopecap').textContent = tower ? T('它的雷达站跟到的', 'What its radar station tracks') : T('环视图', 'All around');
+  $('scopeup').textContent = northUp ? T('北朝上', 'North up') : T('机头朝上', 'Nose up');
+  $('minicap').textContent = T('小地图 · 北朝上 · 它知道的位置', 'Map · north up · the places it knows');
+  if (tower) {
+    const found = tracksOf(item.station), from = item.station.position;
+    put('tracks', found && found.rows.length ? '<table class="list">' + found.rows.map((row) => `<tr><td>${esc(row.aircraft)}</td><td class="n">${(row.height || 0).toFixed(0)} m</td><td class="n">${Math.hypot(row.north - from[0], row.east - from[1]).toFixed(0)} m</td><td class="n muted">${row.speed === undefined ? '' : Number(row.speed).toFixed(1) + ' m/s'}</td><td class="n muted">${((row.seen_seconds_ago || 0) + found.age).toFixed(1)} s</td></tr>`).join('') + '</table>'
+      : `<div class="muted">${found ? T('这一刻没有航迹', 'No track at this moment') : T('它还没有读过航迹', 'It has read no tracks yet')}</div>`);
+  } else if (item) put('gauges', dial(item.aircraft));
+  const counts = { events: seat.events.length, commands: seat.commands.length, said: seat.said.length };
+  put('drawertabs', Object.keys(WORDS.drawers).map((name) => `<button data-drawer="${name}" class="${drawer === name ? 'on' : ''}">${word('drawers', name)}${counts[name] === undefined ? '' : ' ' + counts[name]}</button>`).join(''));
+  const lines = (found) => found.slice(-150).reverse().map((line) => `<div class="item jump" data-seek="${line.t}"><time>${stamp(line)}</time><span>${esc(line.text)}</span></div>`).join('') || `<div class="muted">${T('到这一刻还没有', 'None up to this moment')}</div>`;
+  const body = drawer === null ? '' : drawer === 'brief' ? briefOf(seat.brief) : lines(seat[drawer]);
+  put('drawer', body);
+  $('drawer').style.display = drawer ? 'block' : 'none';
+}
+function drawSeat() {
+  const item = focused();
+  if (!item) return;
+  if (item.station) return drawRadar(item.station);
+  drawOut(item.aircraft);
+  showCamera(item.aircraft);
+  drawScope(item.aircraft);
+  drawMini();
+}
+handle($('windowbox'), (dx, dy) => {
+  if (big === 'sensor') { look.yaw = (look.yaw - dx * 0.3) % 360; look.pitch = clamp(look.pitch + dy * 0.3, -70, 70); }
+}, () => { big = 'sensor'; }, (delta) => { if (big === 'sensor') fov = clamp(fov * Math.exp(delta * 0.0008), 28, 100); });
+$('windowbox').addEventListener('dblclick', () => { look.yaw = look.pitch = 0; fov = 72; });
+$('cambox').addEventListener('click', () => { big = 'camera'; });
+$('swap').addEventListener('click', () => { big = big === 'sensor' ? 'camera' : 'sensor'; });
+handle($('radarbox'), (dx, dy) => {
+  const item = focused(), scale = plot.used || 1, centre = plot.centre || (item && item.station ? [item.station.position[0], item.station.position[1]] : [0, 0]);
+  plot.centre = [centre[0] + dy / scale, centre[1] - dx / scale]; plot.scale = scale;
+}, null, (delta) => { plot.scale = clamp((plot.used || 1) * Math.exp(-delta * 0.0012), 0.02, 40); });
+$('radarbox').addEventListener('dblclick', () => { plot.scale = plot.centre = null; });
+handle($('scopestage'), (dx) => { if (!northUp) look.yaw = (look.yaw + dx * 0.5) % 360; }, null, (delta) => {
+  const at = RANGES.indexOf(scopeRange); scopeRange = RANGES[clamp(at + (delta > 0 ? 1 : -1), 0, RANGES.length - 1)];
+});
+handle($('ministage'), (dx, dy) => {
+  const scale = mini.used || 1, a = seat.aircraft[0], centre = mini.centre || (a ? [a.north, a.east] : [0, 0]);
+  mini.centre = [centre[0] + dy / scale, centre[1] - dx / scale]; mini.scale = scale;
+}, null, (delta) => { mini.scale = clamp((mini.used || 1) * Math.exp(-delta * 0.0012), 0.05, 60); });
+$('ministage').addEventListener('dblclick', () => { mini.scale = mini.centre = null; });
+$('centre').addEventListener('click', () => { look.yaw = look.pitch = 0; fov = 72; });
+$('scopeup').addEventListener('click', () => { northUp = !northUp; });
+$('scopein').addEventListener('click', () => { scopeRange = RANGES[Math.max(0, RANGES.indexOf(scopeRange) - 1)]; });
+$('scopeout').addEventListener('click', () => { scopeRange = RANGES[Math.min(RANGES.length - 1, RANGES.indexOf(scopeRange) + 1)]; });
+$('craft').addEventListener('click', (event) => { const picked = event.target.closest('[data-craft]'); if (picked) { craft = picked.dataset.craft; look.yaw = look.pitch = 0; plot.scale = plot.centre = null; camShown = ''; pressed = null; } });
+$('drawers').addEventListener('click', (event) => {
+  const tab = event.target.closest('[data-drawer]'), jump = event.target.closest('[data-seek]');
+  if (tab) drawer = drawer === tab.dataset.drawer ? null : tab.dataset.drawer;
+  if (jump) seek(Number(jump.dataset.seek));
+});
+$('toworld').addEventListener('click', () => { const item = focused(); openSeat(null, item && item.aircraft ? item.name : null); });
+$('backboard')?.addEventListener('click', () => {
+  const targetUrl = `./index.html${RUN_ID ? '#/run/' + encodeURIComponent(RUN_ID) : '#/runs'}`;
+  if (window.opener && history.length <= 1) {
+    window.close();
+    setTimeout(() => { location.href = targetUrl; }, 120);
+    return;
+  }
+  try {
+    if (document.referrer && new URL(document.referrer, location.href).origin === location.origin && history.length > 1) {
+      history.back();
+      return;
+    }
+  } catch (_) {}
+  location.href = targetUrl;
+});
+$('eppills').addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-ep-start]');
+  if (btn) seek(Number(btn.dataset.epStart));
+});
+$('eppick').addEventListener('change', () => { seek(Number($('eppick').value)); });
+
+function settle() {
+  if (!scene) return;
+  document.body.dataset.mode = chosen ? 'seat' : 'world';
+  const name = record ? T('御风 · 回放', 'YuFeng · replay') : T('御风', 'YuFeng');
+  $('title').textContent = name + (chosen ? ' · ' + chosen : '');
+  document.title = $('title').textContent;
+  toolbar();
+  written.clear();
+  camShown = '';
+  earthKey = '';
+}
+function fill() {
+  $('scene').textContent = scene.name;
+  const modeBits = [now.backend || scene.backend, word('clocks', now.clockMode || scene.clock)];
+  if ((now.episodesTotal || 1) > 1 || (now.ep || 1) > 1) {
+    modeBits.push(T(`第 ${now.ep} 轮 (${(now.epTime ?? now.t).toFixed(1)}s)`, `Ep ${now.ep} (${(now.epTime ?? now.t).toFixed(1)}s)`));
+  }
+  if (now.clockMode === 'lockstep' && now.lockstepWaiting && now.lockstepWaiting.length) {
+    modeBits.push(T(`等步进：${now.lockstepWaiting.join(SEP())}`, `waiting: ${now.lockstepWaiting.join(SEP())}`));
+  }
+  $('modefact').style.display = 'inline';
+  $('modeinfo').textContent = modeBits.join(' · ');
+  $('clock').textContent = now.t.toFixed(1);
+  $('phase').textContent = now.paused && now.phase === 'flying' && !embedded ? T('已暂停', 'paused') : word('phases', now.phase);
+  $('stall').style.display = now.stalled ? 'inline' : 'none';
+  const verdict = $('verdict'), found = now.verdict;
+  verdict.style.display = found ? 'inline' : 'none';
+  if (found) {
+    verdict.textContent = T('结局：', 'Ending: ') + (found.winner ? T(`${found.winner} 方赢`, `${found.winner} won`) : word('outcomes', found.outcome))
+      + (found.ended_by ? T(`（${word('outcomes', found.ended_by)}）`, ` (${word('outcomes', found.ended_by)})`) : '');
+    verdict.style.background = found.outcome === 'arrived' || found.winner ? '#1f6f42' : '#8a2f2f';
+  }
+  if (record && record.episodes.length > 1) {
+    $('eppills').style.display = 'inline-flex';
+    put('eppills', record.episodes.map((ep) => `<button data-ep-start="${ep.start}" class="${ep.ep === now.ep ? 'on' : ''}">${T(`第 ${ep.ep} 轮`, `Ep ${ep.ep}`)}</button>`).join(''));
+    $('eppick').style.display = '';
+    put('eppick', record.episodes.map((ep) => `<option value="${ep.start}"${ep.ep === now.ep ? ' selected' : ''}>${T(`第 ${ep.ep} 轮`, `Ep ${ep.ep}`)}${ep.outcome ? ' · ' + word('outcomes', ep.outcome) : ''}</option>`).join(''));
+  } else {
+    $('eppills').style.display = 'none';
+    $('eppick').style.display = 'none';
+  }
+  document.body.dataset.t = now.t.toFixed(2);
+  document.body.dataset.ep = String(now.ep || 1);
+  if (chosen && seat) fillSeat(); else fillWorld(false);
+  if (record) {
+    $('moment').value = moment;
+    $('play').textContent = playing ? T('暂停', 'Pause') : T('播放', 'Play');
+    $('wall').textContent = now.wall === undefined ? '' : new Date(now.wall * 1000).toLocaleTimeString();
+  }
+}
+function synthesizeRecordFromRunJson(rd) {
+  const tel = rd.telemetry || {};
+  const trajs = tel.trajectories || {};
+  const acNames = Object.keys(trajs).length ? Object.keys(trajs) : Object.keys(tel.starts || { A1: [0, 0] });
+  const primaryMember = rd.primary_member || (rd.members && rd.members[0]) || 'pilot-a';
+  const fmeta = tel.flight_meta || {};
+  const rawSeats = fmeta.seats || {};
+  const membersObj = {};
+  if (Object.keys(rawSeats).length) {
+    Object.entries(rawSeats).forEach(([m, cfg]) => {
+      membersObj[m] = {
+        aircraft: Array.isArray(cfg.aircraft) ? cfg.aircraft : [],
+        radar_stations: Array.isArray(cfg.radar_stations) ? cfg.radar_stations : [],
+      };
+    });
+  } else {
+    (rd.members && rd.members.length ? rd.members : [primaryMember]).forEach((m, idx) => {
+      membersObj[m] = { aircraft: idx === 0 ? acNames : [], radar_stations: [] };
+    });
+  }
+  const afs = rd.airframes && rd.airframes.length ? rd.airframes : ['quadrotor'];
+  const aircraftSpec = {};
+  acNames.forEach((ac, idx) => {
+    const st = (tel.starts || {})[ac] || [0, 0];
+    const glObj = (tel.goals || {})[ac];
+    const glPt = Array.isArray(glObj?.point) ? glObj.point : (Array.isArray(glObj) ? glObj : [40, 0]);
+    aircraftSpec[ac] = {
+      airframe: afs[idx] || afs[0] || 'quadrotor',
+      start: [st[0] || 0, st[1] || 0],
+      goal: [glPt[0] || 0, glPt[1] || 0],
+      sensors: { camera: { depth: { max_m: 45 }, fov_deg: 90, width: 640, height: 360 }, lidar: { range_m: 45 } },
+    };
+  });
+  const allTimes = new Set([0]);
+  Object.values(trajs).forEach((pts) => (pts || []).forEach((p) => allTimes.add(Number(p[0] || 0))));
+  const sortedT = [...allTimes].sort((a, b) => a - b);
+  const interpAt = (pts, t) => {
+    if (!pts || !pts.length) return [0, 0, 0.3, 0];
+    if (t <= pts[0][0]) return [pts[0][1], pts[0][2], pts[0][3], 0];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (t <= b[0]) {
+        const dt = Math.max(1e-4, b[0] - a[0]);
+        const u = (t - a[0]) / dt;
+        const n = a[1] + (b[1] - a[1]) * u;
+        const e = a[2] + (b[2] - a[2]) * u;
+        const h = a[3] + (b[3] - a[3]) * u;
+        const hdg = Math.hypot(b[1] - a[1], b[2] - a[2]) > 0.02 ? (Math.atan2(b[2] - a[2], b[1] - a[1]) * 180) / Math.PI : 0;
+        return [n, e, h, hdg];
+      }
+    }
+    const last = pts[pts.length - 1];
+    return [last[1], last[2], last[3], 0];
+  };
+  const lines = [];
+  lines.push(JSON.stringify({
+    t: 0,
+    kind: 'flight',
+    scene: rd.slug || rd.task_id || 'flight',
+    backend: rd.backend || 'mujoco',
+    clock: rd.clock || 'lockstep',
+    members: membersObj,
+    aircraft: aircraftSpec,
+    gates: tel.gates || [],
+    radar_stations: fmeta.radar_stations || {},
+    rules: { goal_radius_m: 2.0 },
+    sample: ['north', 'east', 'height', 'velocity_north', 'velocity_east', 'velocity_up', 'heading_deg', 'roll_deg', 'pitch_deg', 'battery_percent', 'state'],
+  }));
+  lines.push(JSON.stringify({ t: 0, kind: 'scene', boxes: tel.boxes || [] }));
+  for (const tVal of sortedT) {
+    const acSample = {};
+    for (const ac of acNames) {
+      const [n, e, h, hdg] = interpAt(trajs[ac], tVal);
+      acSample[ac] = [n, e, h, 0, 0, 0, hdg, 0, 0, 99.5, h <= 0.35 && tVal > 1 ? 'landed' : 'flying'];
+    }
+    lines.push(JSON.stringify({ t: tVal, kind: 'sample', aircraft: acSample }));
+  }
+  for (const pic of tel.pictures || []) {
+    lines.push(JSON.stringify({ t: pic.t || 0, kind: 'picture', aircraft: pic.aircraft || acNames[0], member: pic.member || primaryMember, file: pic.url || pic.file }));
+  }
+  lines.push(JSON.stringify({ t: tel.duration_s || sortedT[sortedT.length - 1] || 1, kind: 'verdict', verdict: { outcome: rd.score?.outcome || 'ended' } }));
+  return lines.join('\n');
+}
+
+async function open() {
+  await ensureCadAssets().then(() => { cadReady = true; }).catch(() => {});
+
+  let localRunJson = null;
+  if (RUN_ID) {
+    localRunJson = await fetch(`./data/runs/${encodeURIComponent(RUN_ID)}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (localRunJson) {
+      fallbackSuiteId = localRunJson.suite || '';
+      const gMap = localRunJson.telemetry?.goals || {};
+      fallbackHasMovingGoal = Object.values(gMap).some((g) => Boolean(g && g.moving));
+      if (Array.isArray(localRunJson.airframes) && localRunJson.airframes.length) {
+        fallbackAirframesList = localRunJson.airframes;
+      }
+      for (const st of localRunJson.steps || []) {
+        const txt = st.out?.text || '';
+        if (txt.includes('"airframe":')) {
+          const m = txt.match(/"aircraft":\s*"([^"]+)"[^}]*"airframe":\s*"([^"]+)"/);
+          if (m) fallbackAirframeMap[m[1]] = m[2];
+        }
+      }
+    }
+  }
+
+  if (!REMOTE_BASE && !localRunJson) {
+    const live = await fetch('state.json').catch(() => null);
+    if (live && live.ok) return;
+  }
+
+  let replayBound = false;
+  const applyLoadedRecord = (recText, aroundList) => {
+    const parsed = parse(recText, aroundList || []);
+    if (!parsed.samples.length) return false;
+    const prevMoment = record ? moment : null;
+    record = parsed;
+    scene = recordScene(record);
+    Object.keys(scene.aircraft).forEach((name, idx) => {
+      if (!scene.aircraft[name].airframe) {
+        scene.aircraft[name].airframe = fallbackAirframeMap[name] || fallbackAirframesList[idx] || fallbackAirframesList[0] || 'quadrotor';
+      }
+    });
+    if (prevMoment !== null) {
+      moment = clamp(prevMoment, 0, record.end);
+    }
+    now = stateAt(moment);
+    seat = chosen ? seatAt(chosen, moment) : null;
+    paint();
+    $('replay').style.display = 'flex';
+    $('moment').max = record.end;
+    if (!replayBound) {
+      replayBound = true;
+      $('moment').addEventListener('input', () => { moment = Number($('moment').value); });
+      $('play').addEventListener('click', () => {
+        if (!playing && moment >= record.end) moment = 0;
+        playing = !playing; stepped = null;
+      });
+    }
+    fill();
+    return true;
+  };
+
+  let booted = false;
+  if (localRunJson) {
+    booted = applyLoadedRecord(synthesizeRecordFromRunJson(localRunJson), []);
+  }
+
+  const upgradeFromRemote = async () => {
+    const found = await fetch(resolveAssetUrl('record.jsonl')).catch(() => null);
+    if (!found || !found.ok) return false;
+    const recText = await found.text();
+    const around = await fetch(resolveAssetUrl('around.json')).then((answer) => (answer.ok ? answer.json() : [])).catch(() => []);
+    return applyLoadedRecord(recText, around);
+  };
+
+  if (booted) {
+    if (REMOTE_BASE) {
+      upgradeFromRemote().catch(() => {});
+    }
+  } else {
+    const ok = await upgradeFromRemote();
+    if (!ok) throw new Error('no record');
+  }
+}
+let heard = 0, looked = 0;
+window.addEventListener('message', (ev) => {
+  const d = ev.data;
+  if (!d) return;
+  if ('hutianSeat' in d && scene) {
+    const rawSeat = d.hutianSeat;
+    let want = null;
+    if (rawSeat) {
+      if (scene.members && scene.members[rawSeat]) {
+        want = rawSeat;
+      } else {
+        const mKeys = Object.keys(scene.members || {});
+        want = mKeys.length ? mKeys[0] : null;
+      }
+    }
+    const nextFocus = d.hutianFocus || null;
+    if (want !== chosen || (nextFocus && nextFocus !== focus)) {
+      chosen = want;
+      focus = nextFocus;
+      craft = null;
+      look.yaw = look.pitch = 0;
+      if (want === null && nextFocus && scene.aircraft && scene.aircraft[nextFocus]) {
+        cam.follow = nextFocus;
+        selected = nextFocus;
+        cam.dist = Math.min(cam.dist, 30);
+        cam.fitted = true;
+      }
+      seat = (chosen && record) ? seatAt(chosen, moment) : null;
+      settle();
+      if (now && scene) fill();
+    }
+  }
+  if (typeof d.hutianSeek === 'number' && record && scene) {
+    playing = false;
+    stepped = null;
+    moment = clamp(d.hutianSeek, 0, record.end);
+    now = stateAt(moment);
+    seat = chosen ? seatAt(chosen, moment) : null;
+    fill();
+  }
+});
+
+async function tick() {
+  try {
+    if (!record) {
+      const state = await getJSON('state.json');
+      if (!scene || (!scene.boxes.length && performance.now() - looked > 3000)) {
+        looked = performance.now();
+        const first = !scene;
+        scene = liveScene(await getJSON('scene.json'), state);
+        if (first) { paint(); told(); }
+      }
+      if (performance.now() - heard > 5000) {
+        heard = performance.now();
+        fetch('around.json').then((answer) => (answer.ok ? answer.json() : [])).then((lines) => { radio = lines.map((line) => ({ t: null, at: line.at, member: line.member, text: line.text })); }).catch(() => {});
+      }
+      now = fromLive(state);
+      seat = chosen ? seatLive(await getJSON('window/' + encodeURIComponent(chosen) + '.json')) : null;
+    }
+    if (now && scene) fill();
+  } catch (error) {
+    $('phase').textContent = scene ? T('连不上适配层', 'cannot reach the adapter') : T('没有实时状态，也没有记录', 'no live state and no record');
+    document.body.dataset.problem = String(error && error.message);
+  }
+  setTimeout(tick, record ? 120 : 200);
+}
+function frame(rafTs = performance.now()) {
+  if (record && scene) {
+    if (playing && stepped !== null) {
+      moment = Math.min(record.end, moment + ((rafTs - stepped) / 1000) * Number($('speed').value || 1));
+    }
+    stepped = rafTs;
+    if (moment >= record.end) playing = false;
+    now = stateAt(moment);
+    if (chosen) seat = seatAt(chosen, moment);
+  }
+  if (now && scene) {
+    try { if (chosen && seat) drawSeat(); else if (!chosen) drawWorld(); } catch (error) { document.body.dataset.problem = String(error && error.message); }
+  }
+  requestAnimationFrame(frame);
+}
+addEventListener('hashchange', told);
+open().catch(() => {}).then(() => { told(); tick(); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
