@@ -1,0 +1,1899 @@
+{
+  "chapters": [
+    {
+      "start": 0,
+      "run": "h1__windshear-3d-siphon-chute-b__YW-codex-astra63__realtime__20261213T051345Z-d8aa89"
+    },
+    {
+      "start": 12,
+      "run": "h2__gnss-blackout-dogleg-stereo-gimbal-b__YW-codex-astra63__standard__20261213T054436Z-9eff98"
+    },
+    {
+      "start": 34,
+      "run": "s1__crosswind-choke-reversal__YW-cc-sonnet__realtime__20261205T170309Z-8ed480"
+    },
+    {
+      "start": 54,
+      "run": "h4__fixed-wing-canyon-s-turn-runway-a__YW-codex-astra63__standard__20261213T072831Z-f48084"
+    },
+    {
+      "start": 90,
+      "run": "h5__tiltrotor-shear-gorge-heaving-carrier-b__YW-codex-astra63__standard__20261213T081619Z-9fe029"
+    }
+  ],
+  "previews": [
+    "H2",
+    "H4",
+    "S12",
+    "S3",
+    "H5",
+    "H3",
+    "H6",
+    "S11",
+    "H7",
+    "H8"
+  ],
+  "controller_excerpt": [
+    "def control(self, target, caps):",
+    "    error = target - self.pos",
+    "    desired = np.clip(error * [1.12, 1.12, 1.48], -caps, caps)",
+    "    holding = (np.abs(error) < [1.2, 1.2, 1.1]) & (np.abs(self.vel) < .85)",
+    "    self.trim += self.dt * np.where(holding, error * [.35, .35, .62], -.09*self.trim)",
+    "    self.trim = np.clip(self.trim, [-1.1, -1.25, -1.2], [1.1, 1.25, 1.55])",
+    "    command = desired + self.trim + (desired - self.vel) * [.32, .32, .29]",
+    "    if self.label == 'sill' and 30.5 < self.pos[0] < 37.2:",
+    "        command[2] += .26",
+    "    command = np.clip(command, [-4.3, -4.3, -2.05], [4.7, 4.3, 3.35])",
+    "    if self.pos[2] > 9.45:",
+    "        command[2] = min(command[2], -.55)",
+    "    if self.pos[2] < 1.35 and self.vel[2] < -.35:",
+    "        command[2] = max(.3, command[2])",
+    "    command[:2] *= min(1, 5.0 / max(.01, np.linalg.norm(command[:2])))",
+    "    step = command[:2] - self.vel[:2]",
+    "    if np.linalg.norm(step) > 2.75 and np.dot(step, command[:2]) > 0:",
+    "        command[:2] = self.vel[:2] + step * (2.75 / np.linalg.norm(step))",
+    "    try:",
+    "        self.steer(command)",
+    "    except (ValueError, OSError) as error:",
+    "        print('Command:', error)"
+  ],
+  "hard_result": {
+    "display_name": "GPT-6.3 Astra",
+    "runs_count": 96,
+    "sr_count": 50,
+    "safe_count": 39
+  },
+  "sources": {
+    "pilot": {
+      "run": "h1__windshear-3d-siphon-chute-b__YW-codex-astra63__realtime__20261213T051345Z-d8aa89",
+      "sha256": "43817a1636b2a694514d30522acbdadd36189005a96ca9cd2860c34819a8755f",
+      "suite": "H1",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "0d97a710a4a23f5f983c3fe9e8e0354ff844a7551358f32307b2a339c18cf9b4"
+          }
+        ],
+        "depth": [
+          {
+            "time": 0.0,
+            "sha256": "6bfa941991c3d1babe041d13de0493e8baedfc1303a01e4da6f4a17015ba4bd5"
+          },
+          {
+            "time": 6.86,
+            "sha256": "7f916d999bd390e2ee7740e6c046935e732f169c1cc999db1cb72022137d0cf1"
+          },
+          {
+            "time": 12.68,
+            "sha256": "a004cbd380aaf713b92c7f5966cd9c235e3797015a3aa74e9502f9ede9628989"
+          },
+          {
+            "time": 19.38,
+            "sha256": "aa954f0363df3e84e89ddbfbbe466cc6d2ca896b1f8200510e85834fbbf58a61"
+          },
+          {
+            "time": 24.98,
+            "sha256": "e5b57c8f7471162b80041a016cfe010a53e4501a5101de6543c48dfc3ce78bb6"
+          },
+          {
+            "time": 30.12,
+            "sha256": "6483f144fdedaed4f5c20a4810d21b472b2d725d69a3520b86652d46c4f07d81"
+          },
+          {
+            "time": 35.28,
+            "sha256": "b7743ce6198ed3071cd4b17b7105e1ffbb6bd237978809bd2ae7dd5dacd3f40d"
+          },
+          {
+            "time": 39.38,
+            "sha256": "5962ee4e44d71bde78fcaebf46b9925936c06749e41b69e4a8faede58492e808"
+          },
+          {
+            "time": 50.78,
+            "sha256": "59ae4bb446da3fdc491335e69b785a42c451ddb79c06f612e3ab5d9c372e094a"
+          }
+        ]
+      }
+    },
+    "map": {
+      "run": "s1__crosswind-choke-reversal__YW-agy-neon__privileged__20261206T201240Z-caa024",
+      "sha256": "3164d2c4e5a3949675e7783c5e73afce228a0cca51d176b78d3a34f18ea0d8d6",
+      "suite": "S1",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "2ed4e5290e1256d404cd109c8808516769cf91cf980f0720ea5e37e997c0c892"
+          }
+        ],
+        "depth": [
+          {
+            "time": 0.0,
+            "sha256": "827021cec91d218c5c5938840a5ef8175d632294aa54ed77f9f3ae6194cb7c9f"
+          }
+        ]
+      }
+    },
+    "blind": {
+      "run": "s1__crosswind-choke-reversal__YW-agy-neon__standard__20261206T201949Z-5d5ed9",
+      "sha256": "27fa6ab7bd2301b55e2a0dbc53684aabcaae4e9b364a4acf49096516c94dd813",
+      "suite": "S1",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "2ed4e5290e1256d404cd109c8808516769cf91cf980f0720ea5e37e997c0c892"
+          },
+          {
+            "time": 30.18,
+            "sha256": "5db98dbb664ced8909b64ab562c1c53cb7dc334477ce45aef3ce6525af2ac3b3"
+          }
+        ],
+        "depth": [
+          {
+            "time": 0.0,
+            "sha256": "2570712ac95aeada4ac6872e96cac4d24c486862006a6e81f6b3168cd2b3bf3b"
+          },
+          {
+            "time": 2.38,
+            "sha256": "005b17004ff56e5b9909b0c00934ab8bff6e650c1185681ccd5ef81d0f1ae130"
+          },
+          {
+            "time": 7.98,
+            "sha256": "b20da3d04f09c8ac8dd9b588ea6db59aae4f99267cd8572b2ed0e3c77b632c6f"
+          },
+          {
+            "time": 16.18,
+            "sha256": "0241d9af9d7a24fab2db7759ac6c9bfed08098db2c31f4efac56a6a52990ca18"
+          },
+          {
+            "time": 25.38,
+            "sha256": "c5dfcf7226c54e813e706c83ef569d52540d0f448ab75acf7e0780c5b7de21eb"
+          },
+          {
+            "time": 30.18,
+            "sha256": "bb8133db386d489f92d341a121977c56430a2786eb82171e214ed2042cf6db53"
+          }
+        ]
+      }
+    },
+    "gap": {
+      "run": "s1__crosswind-choke-reversal__YW-cc-sonnet__realtime__20261205T170309Z-8ed480",
+      "sha256": "304debae193fa93364733d7747734c859915f35565e50a195a3b89b5e5a816c2",
+      "suite": "S1",
+      "captures": {
+        "rgb": [
+          {
+            "time": 21.82,
+            "sha256": "41637376213b361cf7195e3f31a86554b4b397cc5899853da1b8f4c17740dc32"
+          },
+          {
+            "time": 51.68,
+            "sha256": "46145966e570da0f37af821f4da0352b3ff096c42d9e6e8d526371d07526eada"
+          }
+        ],
+        "depth": [
+          {
+            "time": 21.84,
+            "sha256": "2b1bbf65e571fdf7e8c690cfd39140d4cafd6aad10d3bd0e400ed571641726c3"
+          },
+          {
+            "time": 29.22,
+            "sha256": "51489a1c296a13cbcab7c5de2d2f73bc9f0f0bb2c869fff4699766ae1434796a"
+          },
+          {
+            "time": 46.96,
+            "sha256": "6ca27ba3376b8c1f1bd8865566c74484d1258dda6cb9bb1c69a3d0da83c5ea31"
+          },
+          {
+            "time": 51.72,
+            "sha256": "87d72bd002e33ee5e39e492d5f7d64313bb0af39e9e8faab9a963f64ca0acf34"
+          }
+        ]
+      }
+    },
+    "path": {
+      "run": "s1__crosswind-choke-reversal__YW-codex-astra63__realtime__20261212T120028Z-dfa139",
+      "sha256": "7d549bbb1b5a007e94b246174931d90c240b9281667e13e501ae81aa84b4518e",
+      "suite": "S1",
+      "captures": {
+        "rgb": [
+          {
+            "time": 8.68,
+            "sha256": "a75b568c61e8366a32763800c5d4fc6e7fb5e8bc30d6ec95ba7795a62b1ec7cd"
+          },
+          {
+            "time": 23.18,
+            "sha256": "0f9cd12dbe373092a88d1e3bb7543c0245bf0c523518b8c20a428cbe9a5a5811"
+          },
+          {
+            "time": 33.74,
+            "sha256": "0f060f55b86bde853e81ea99a89c7c07ce94cd3afdd9cb3469d546a1227b317a"
+          }
+        ],
+        "depth": [
+          {
+            "time": 8.74,
+            "sha256": "f97373de2797a013b9bed1e4e84ab1b2506c2cdebb5f9ebcc194088cece93cb1"
+          },
+          {
+            "time": 23.22,
+            "sha256": "473eb28bc7a9cdb4b8ef584d6283f71353c89e1224ff29068f7d60f92ce274b5"
+          },
+          {
+            "time": 33.76,
+            "sha256": "8ecbcd0bfab8d9cf05baa055051cbdbb6f06f5bf41cd304b8660f3748760283c"
+          }
+        ]
+      }
+    },
+    "gnss": {
+      "run": "h2__gnss-blackout-dogleg-stereo-gimbal-b__YW-codex-astra63__standard__20261213T054436Z-9eff98",
+      "sha256": "4647add5c51a30034b93ea786e1a0e14c18b9366293e7162a3d6b25a0a56d473",
+      "suite": "H2",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "57e3fb155743228661f82b2543508a90e2cb069c09a61427301433a1fdf7ccff"
+          },
+          {
+            "time": 3.28,
+            "sha256": "82d36814049e19ff31eb6448885f0ff7e1db0469f6e07eeaf179f2009f0daa48"
+          },
+          {
+            "time": 6.98,
+            "sha256": "591f057f53fc6542e7397b258439fa3a4e3c5ae13c83167ecb29868e293cdb74"
+          },
+          {
+            "time": 10.28,
+            "sha256": "e15a25a34815ca8c785cadbed39ffb1b13924157b81780c1d913861715888ea0"
+          },
+          {
+            "time": 12.68,
+            "sha256": "9e719e6750a768fa89f59482271705ae919ea698cdd6eb5a50f42b304806b01e"
+          },
+          {
+            "time": 16.28,
+            "sha256": "e01d9b554b82321136cb444691f7a61ceb0c6cc6344706d5680c71e1062605d8"
+          },
+          {
+            "time": 18.92,
+            "sha256": "196b5330d392726f0b1553b92e95d07774f39e35a240bc363023430bb798e059"
+          },
+          {
+            "time": 22.04,
+            "sha256": "f83927d0bd96115ccb60b762930b2d99dec389ca0ae80785ab5d82c94c4f2e34"
+          },
+          {
+            "time": 25.64,
+            "sha256": "a942a618dd26ee4996ad600a3c4f00ed20e342404696f4430492249c353da017"
+          },
+          {
+            "time": 28.26,
+            "sha256": "ac10690b5ec9517abc43aced4487a15827ee5786783559f4af8cdf9fb6e35231"
+          },
+          {
+            "time": 31.76,
+            "sha256": "956cead3c098462e83b112c5d91f5883e9e07a4314f41e7f7fa0ca183ab6532d"
+          },
+          {
+            "time": 35.26,
+            "sha256": "8ef6bee45bf7170044608e8a678a2bb938ae695e3b12791af77ce1d022d10c78"
+          },
+          {
+            "time": 37.26,
+            "sha256": "e968942300f6093edba2dd8abf6085113398fe37ae0bfb2583e019d3fa96325a"
+          }
+        ],
+        "depth": [
+          {
+            "time": 0.0,
+            "sha256": "a995fd4fb25c1720ba92cc9cce6df647267d87305db385ecc8bdee718a517da9"
+          },
+          {
+            "time": 3.28,
+            "sha256": "8032145ef0cb1bdab056a3c7abf60961b865da31452eb2d0f13a2704280104f5"
+          },
+          {
+            "time": 6.98,
+            "sha256": "3142dea6ff676faf68a8d1581bfab747531a1e15a22b08a15be696687de91e11"
+          },
+          {
+            "time": 10.28,
+            "sha256": "d71a1d9255771f8a416566b819e0344a5c40da7a2280888fda3b7f9fdb65d575"
+          },
+          {
+            "time": 12.68,
+            "sha256": "2540add01524715b94b5c3275e8b5fc1c5f4254507ca8b0f787a13bd5d585216"
+          },
+          {
+            "time": 16.28,
+            "sha256": "ec75b582c0f4b25b9cc05575178876c18b805d2b689421b807cb663a627c5e3c"
+          },
+          {
+            "time": 18.92,
+            "sha256": "ec989d8d70a0ed6f9f642497c8cc131105f0271eea0806a7d54b8621de5776f3"
+          },
+          {
+            "time": 22.04,
+            "sha256": "ee17dbe47c2beaca15f1378c85096b6bb499479eb0c11b23b3479dfda5aaac93"
+          },
+          {
+            "time": 25.64,
+            "sha256": "f1a8bd2018a8b453a4b7ee286fd2c2c0cf67701b66c46573a2363d67a2c5761b"
+          },
+          {
+            "time": 28.26,
+            "sha256": "ddfb477fbf342368a1d59f88d9e1f0e8c8ba476b1841374bbaf705c9cd942aa9"
+          },
+          {
+            "time": 31.76,
+            "sha256": "c71664cbea083d690c2305ab47f392706be5c1033ce8ed5fdab0c1be677c8f1c"
+          },
+          {
+            "time": 35.26,
+            "sha256": "b056f1454fd1b360a14fd198becb6a60442f5af71f7201328ba4227d30636f66"
+          },
+          {
+            "time": 37.26,
+            "sha256": "ad1fb604354d851cd74c0e4693d45b31d8c24d9954afc88b6cd51e9e7d1e6a81"
+          }
+        ]
+      }
+    },
+    "wing": {
+      "run": "h4__fixed-wing-canyon-s-turn-runway-a__YW-codex-astra63__standard__20261213T072831Z-f48084",
+      "sha256": "5b46e00d9a08472179ad9d1f84e1f2a5d9f850a7ee12cda82378d4e9f3086668",
+      "suite": "H4",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "3b43179c10219b0a7b2be49fd288cbd923fd7013d5026e0abc98c8b14dfd4078"
+          },
+          {
+            "time": 4.0,
+            "sha256": "bdf92c875feef5636ca4b520b682302ddddf0b8dd501654bcf583491cf868fe3"
+          },
+          {
+            "time": 7.8,
+            "sha256": "11a0bf1f82eaeb703eff39bfa4bb02d2ad66ca43ce898bf3444bf87876999e32"
+          },
+          {
+            "time": 11.42,
+            "sha256": "90166241e401616739f15497a8d42ac86e851a1b79c321f5f8de86d12aac5cdc"
+          },
+          {
+            "time": 13.82,
+            "sha256": "51517228d5d36ca73e935a331308b5194b31616538a97c19b310973ca1aca8c5"
+          },
+          {
+            "time": 20.42,
+            "sha256": "62e3db3708cfa3e6d50d11affa72a60dcf7919ddb3753f760ebc315d3f818609"
+          },
+          {
+            "time": 23.84,
+            "sha256": "49aa22e467acdb1d0ab1ac26f8aa80af8fc3f429703f50fea5718ffaaa8cea6d"
+          },
+          {
+            "time": 29.64,
+            "sha256": "2112a0a20c43a8c2845c86e0e65e03f66a4b890d3186db706c2749d1a6e80257"
+          },
+          {
+            "time": 33.24,
+            "sha256": "8b71920be2289a82d3639583b61c52476752584d5b726ba596ee8a2b6b88fed3"
+          },
+          {
+            "time": 36.74,
+            "sha256": "a41531b2d3571c71ff742fcbe82c0fde29141e9f39168c0ba0f8071895303dad"
+          },
+          {
+            "time": 39.04,
+            "sha256": "280f004a82eae916397cd46829f189017b2592b94f86690eea1557bdcac0ab56"
+          }
+        ],
+        "depth": [
+          {
+            "time": 7.8,
+            "sha256": "f88bf925e7e8334407301a15c19900d705b04872b6f59bc5f363590276963b77"
+          },
+          {
+            "time": 11.42,
+            "sha256": "24267791a856b5c487971a928431d04547cc12b8bd4fc6405af8e240aae1dd63"
+          },
+          {
+            "time": 20.42,
+            "sha256": "35d97527c5cd813f119c46248f31d113703a22ede095c07b9724ac37b6fd3c51"
+          }
+        ]
+      }
+    },
+    "tilt": {
+      "run": "s12__tiltrotor-crosswind-island-relay__YW-cc-fable52__standard__20261210T205042Z-ef8060",
+      "sha256": "933783f66604d8555483a01147b9ac42d60af588f5286265522d328c0d7a9a64",
+      "suite": "S12",
+      "captures": {
+        "rgb": [
+          {
+            "time": 13.02,
+            "sha256": "d5d316526300c291d8747b833463dc19d7459283eb0dc0b9fca8e0c86901958c"
+          },
+          {
+            "time": 24.2,
+            "sha256": "bbf8aa15ab3cbb3037d6168b7e82aafe697ac11161ba8481c737f19c36ccfd00"
+          },
+          {
+            "time": 30.2,
+            "sha256": "582e0518a704b9b77e6fdb59045582d3f1b0c322cab439d1600dc02a3906c5e1"
+          },
+          {
+            "time": 33.22,
+            "sha256": "079fa6d0b15c06fad0dc2ea13564b5110a8b3eeab38e899ad05e847bb157ff3b"
+          },
+          {
+            "time": 59.5,
+            "sha256": "7c8fa1ce905ea96b1912f170e58592404f137b1111b920b3820ce50714dfaf3c"
+          },
+          {
+            "time": 67.18,
+            "sha256": "3a9330f89a285c98d963144c8ef1edfd5df3ce3d6e287c77753f250140c84b1e"
+          }
+        ],
+        "depth": [
+          {
+            "time": 13.02,
+            "sha256": "bce41e8e2b32d085b8ea1efb062ec1a9a565e8fd03d95be1fe0d47ad95df4b3c"
+          },
+          {
+            "time": 24.2,
+            "sha256": "d3af9c7feef7e5dbc37e1ba1a8ce8a51e86af0f684d4eb21035a3875c331df3a"
+          },
+          {
+            "time": 30.2,
+            "sha256": "995f98116cd4be97604392b84db5ea3cb8a21f06450671a8c39499754ca9d879"
+          },
+          {
+            "time": 33.22,
+            "sha256": "8d9bdaf81eb65323257e74d20e53c96ddf2ab775aea28c9dc74d29d788a2d932"
+          },
+          {
+            "time": 59.5,
+            "sha256": "1a0041e0dac7f028859fb00cab31c5bfecb99922874ca30c784da93e10b36eba"
+          },
+          {
+            "time": 67.18,
+            "sha256": "eac1ad3cfcfe34f6f9d74c8fea428c885abb82bf4c263862f66c94b58a0b839f"
+          }
+        ]
+      }
+    },
+    "carrier": {
+      "run": "h5__tiltrotor-shear-gorge-heaving-carrier-b__YW-codex-astra63__standard__20261213T081619Z-9fe029",
+      "sha256": "1e7a526e6d3e5710538b7d6a412806c9a99f430d2c7a4f865f6e65e2d87b961b",
+      "suite": "H5",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "e0b5b6f47ce92e50a665abf02e2765209872e692b3c3f0432cfc010962544ec2"
+          },
+          {
+            "time": 8.38,
+            "sha256": "88cb0511a89816ad93aecc941b4b56101f85044d2e063f21183c8c65cc692482"
+          },
+          {
+            "time": 16.38,
+            "sha256": "38436b81ab0f5b96dcef9eaed8c4ef19b84c32b64da702c4fb7799799a13511d"
+          },
+          {
+            "time": 20.38,
+            "sha256": "3ebd68f4e09c912a64be1723974f8d5e4edfb986782ebe0ce7ab0c31631541ab"
+          },
+          {
+            "time": 25.38,
+            "sha256": "26f6206703955d0be1b47597b7eea4f597da5e4ff1730830102edf6f8902cc98"
+          },
+          {
+            "time": 42.18,
+            "sha256": "be1261bd447d43a7388178665bdc9d7f46623fbe82276b44bb4f3305a700c2be"
+          },
+          {
+            "time": 56.18,
+            "sha256": "c09a3025c1e445e3546d46f2589f23270f46d5fd3eea647c209fb0c7dfb97d8b"
+          },
+          {
+            "time": 63.96,
+            "sha256": "93585129b9d6c3ab1cb0b97e7e66d0a9dd8af3216e2b2e3c9f4b087b523010a0"
+          },
+          {
+            "time": 71.96,
+            "sha256": "0f66e081de10423ef8c2d6a667a13584f7ca9f128c27671b08375af74fa7b584"
+          },
+          {
+            "time": 81.96,
+            "sha256": "8d1425d6af42e4ea428ec963c8d3bdba3aa7e2973a1443192c645a2d18398cf8"
+          },
+          {
+            "time": 95.96,
+            "sha256": "39b96dd5f78f2ff7c95b3a72d7c68efac05146aee881c0831eb93f4c653da4da"
+          },
+          {
+            "time": 138.9,
+            "sha256": "d506844d907483270355922c25318f79a9441527c950a80f5e662dcb9e2ad804"
+          },
+          {
+            "time": 160.64,
+            "sha256": "d671a931de0067c4be97429b0ced8551e442d7bcc9e4943a685edb53ffedb6e7"
+          },
+          {
+            "time": 169.64,
+            "sha256": "7abac41a96d96425e042d4f5a2b1661d11394c693d8c28cf0ca9b381cf24fe40"
+          },
+          {
+            "time": 180.14,
+            "sha256": "9bb13e2479f4e9509faba65d15db961515764eb757aa66b0643901845d09c854"
+          }
+        ],
+        "depth": [
+          {
+            "time": 8.38,
+            "sha256": "6420e1c87e49834ff2fd83f849b9d2602df5d1ea04c20e70cbc4901f18eee4eb"
+          },
+          {
+            "time": 16.38,
+            "sha256": "909a22b311696649f1accf9c9fb93a5d2a487b47b934b0f7667c83fa415af8a1"
+          },
+          {
+            "time": 20.38,
+            "sha256": "314c66d3be4039f6dafc4cea699a67434dfc76ad5ea53d8ded9cc125a58c6d8a"
+          },
+          {
+            "time": 25.38,
+            "sha256": "3dc9c6ae64dcfa094ca6df459057d3ce8361e16a58d4e597d4f07697907b36dc"
+          },
+          {
+            "time": 42.18,
+            "sha256": "83910e1823fe0a5fb415a687238261859192eca9498653889e5d72e9a29576ef"
+          },
+          {
+            "time": 56.18,
+            "sha256": "3c166a30421b6b2a71658e8fb8ad5d95b9d0152aa85d1b746da214aaf5fb9b10"
+          },
+          {
+            "time": 63.96,
+            "sha256": "a4640c0a99fd6e4495f8ee661ecdc5711ee4297ea9863c3fdf46e9d2395a6736"
+          },
+          {
+            "time": 71.96,
+            "sha256": "a626c60c7b6bfbd4c9a30b92cc8591eecf4dcfc2ba47ce2ce94f8958480de7b9"
+          },
+          {
+            "time": 81.96,
+            "sha256": "526a6a19e813ddfa10f9736fb1fbbd964297526ea03d506e5ca6745ae064ee48"
+          },
+          {
+            "time": 95.96,
+            "sha256": "4ab7302a1bc3b4d5d45ce5f64c508fdfe62ec7fed84e319a35ff2bfffd4d662c"
+          },
+          {
+            "time": 138.9,
+            "sha256": "468d0bc0bf6a9aee686e0cb26f103b37ba29fc73e7a2bc8ac5560a133b068904"
+          },
+          {
+            "time": 160.64,
+            "sha256": "1b234282d7c676537d801055d6719b15ab6bf5650ace580b3b3789a51e8234f9"
+          },
+          {
+            "time": 169.64,
+            "sha256": "d9f8925f93a7b7f7f270cd88b1af72bd6159d7239d7d523dbf7ed1a9bf37cfaa"
+          },
+          {
+            "time": 180.14,
+            "sha256": "b34591123f89e7676dbfcdcc04ebd22c7bf549d201aa280e6ee097f19556efb4"
+          }
+        ]
+      }
+    },
+    "deck": {
+      "run": "s3__oblique-heave-barge__YW-cc-fable52__standard__20261208T170736Z-7c3f5f",
+      "sha256": "650d77acac67b6afaf3dd8ea83c6d801d2df4d6b647b2e25dd3e8dd63be2e090",
+      "suite": "S3",
+      "captures": {
+        "rgb": [
+          {
+            "time": 10.2,
+            "sha256": "2f12302d792dc670aa6a88d5a1dc50bee77969bb9c3d6b4c8600ddeb28a13e0c"
+          },
+          {
+            "time": 19.0,
+            "sha256": "eb18ee897b198ab087899899958917215d364d8f0a1b3c0ec6569376ec75ca64"
+          }
+        ],
+        "depth": [
+          {
+            "time": 19.0,
+            "sha256": "bb8133db386d489f92d341a121977c56430a2786eb82171e214ed2042cf6db53"
+          }
+        ]
+      }
+    },
+    "load": {
+      "run": "h3__slung-moving-barge-coupled-dock-d__YW-codex-astra63__standard__20261213T071429Z-66bd64",
+      "sha256": "9905ba2dc4ab2288940f45523a32ad1b8d278d6bb628a44a89396641e398a124",
+      "suite": "H3",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "c8f1b11e223bf8f1fd5dce4b887affba566860debcdf212fc3df672c48ecfdb8"
+          },
+          {
+            "time": 4.18,
+            "sha256": "a6bf06753bbdb0aee7a50292e2afccdfea246cb71574f292493b26ad28fd989d"
+          },
+          {
+            "time": 8.98,
+            "sha256": "4e294795cbf9a270fcdbcabe598665148ea45ffb53e8e8de4f2bedb1a09e7dc6"
+          },
+          {
+            "time": 12.18,
+            "sha256": "121dc2741254feecd6d0479ac18dd72b94f37a0dd3192e0f75544b71c26ad737"
+          },
+          {
+            "time": 16.18,
+            "sha256": "479ec125e496e44b3a028c70f764f96ca747b60ce81493a8320261014c3db606"
+          },
+          {
+            "time": 21.38,
+            "sha256": "d72a13ee05f5478459c01d9009ac348b1f7c8c8208ddb9a07310dda5a4261081"
+          },
+          {
+            "time": 26.18,
+            "sha256": "ed0cb39e7c8f359c89e2dbe04b62abce17b5483ec463be0934e0dc1da341ad5c"
+          },
+          {
+            "time": 30.18,
+            "sha256": "c8d4c094dedfb2d789af2e47bae6fa452fb2243e7173e48599fe15bf49e3856c"
+          },
+          {
+            "time": 40.18,
+            "sha256": "d0e874da8e1fd17dfcf3abd288723fdf49fdd340b8771ccf80e2477771d7e072"
+          }
+        ],
+        "depth": [
+          {
+            "time": 0.0,
+            "sha256": "a42fe43ec21e4f3dc212e25cf8b33ea5775fa464a67e8098b78655dd48d0321a"
+          },
+          {
+            "time": 4.18,
+            "sha256": "0b9d8fb99c4319230cb22d725bd3b9a68016d9e176b7d16ebee14c4c30ee6b76"
+          },
+          {
+            "time": 8.98,
+            "sha256": "4747a1a28c6857b95708f0c41c7cd6c9e851d515fb47dc8b72f85e2913d6b495"
+          },
+          {
+            "time": 12.18,
+            "sha256": "a7f59bfeda78169ca49d91dffec7f72c604876b1cfda634ca1bf8cd991d4b305"
+          },
+          {
+            "time": 16.18,
+            "sha256": "b0a8d3f609ed4dfa54518075c5fe757a15072b49d1d4136801e5311d8140dc9e"
+          },
+          {
+            "time": 21.38,
+            "sha256": "a7e264c49a8476af83d8ab7154924bf1f6f31a707dedbde1cc63421cbf61004f"
+          },
+          {
+            "time": 26.18,
+            "sha256": "8b5096c40816935ebc9ce90b100fca40811360f1c6060335a0437d6b1cd41adb"
+          },
+          {
+            "time": 30.18,
+            "sha256": "fd416f0d81e0bdb21a28ea2b077a2a9f6e7d918de9bf5730666140ab13c158d2"
+          },
+          {
+            "time": 40.18,
+            "sha256": "bb8133db386d489f92d341a121977c56430a2786eb82171e214ed2042cf6db53"
+          }
+        ]
+      }
+    },
+    "px4": {
+      "run": "h6__px4-rotor-degraded-gale-slalom-sysid-d__YW-codex-astra63__standard__20261213T054636Z-6e27da",
+      "sha256": "ad529f2ffcee16c42bc1ff89b87f4c6cf5a24bedb3313d865aa2dd8a76a19fbc",
+      "suite": "H6",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "7d5120f1a61629e2c788fb1c462593d6d8d00a74a59ba71ce62bc1048012dac8"
+          },
+          {
+            "time": 2.82,
+            "sha256": "5d77ceda2e12bf7513d9d3c38e2147f7a9d80df08a523d9b6061ff26be4c8773"
+          },
+          {
+            "time": 5.22,
+            "sha256": "30dfab3efa13c94d1e3f750baa277f7e9b70e42a15fa2db57f965ba6e0ef71c0"
+          },
+          {
+            "time": 7.7,
+            "sha256": "4d7dc1a2b04214c43058df08587a97869d91aa0697f810fbb89fbc3a15016394"
+          },
+          {
+            "time": 10.9,
+            "sha256": "f326341de8937628a8818707209408e18c0786bda9fab6a3e7b6645fbee4d0ed"
+          },
+          {
+            "time": 14.1,
+            "sha256": "b1741a518d93a69b1566f68651be9f6f7503dc9118bada65004421a2cb6347da"
+          },
+          {
+            "time": 18.74,
+            "sha256": "8a98ae930140dcf182f5948eeae8892942a04bbe15369be2751ae10c385bd880"
+          },
+          {
+            "time": 22.5,
+            "sha256": "013957a4dbd3d88f5909b70c788326249d2ed4af4520718a074060d275b3f474"
+          },
+          {
+            "time": 26.7,
+            "sha256": "af26c283a40f6f1d5bbea3b6752da7201d98e3bb8879465c8c887bd4423c2906"
+          },
+          {
+            "time": 30.74,
+            "sha256": "0b21182836f8f9f71d0d57468e85e5ffb31368530788139ea3bff310e8285722"
+          },
+          {
+            "time": 34.86,
+            "sha256": "1d702ac43cfcf2fc8d0c35559da211279d63038b89d32bb5a1fe527380e8aa74"
+          },
+          {
+            "time": 38.46,
+            "sha256": "2bba5932c88df560b31b15d242fe7c2f6114063de9a4e1eee23433e6ed478709"
+          },
+          {
+            "time": 43.06,
+            "sha256": "5709700b74ecf2a45cbbff4b5463751d3ecad9a2682a3b59d182a9a966150c35"
+          },
+          {
+            "time": 50.74,
+            "sha256": "7d5f3cebca407b4df98c27c864899c0df64fc495fa11cf535f2bfb51c4995f05"
+          },
+          {
+            "time": 53.94,
+            "sha256": "418cee60362c751481b5072fe9d8cd2b5b56e7ea3dd99212e6d821406fa23808"
+          },
+          {
+            "time": 58.26,
+            "sha256": "b7b75f6da0c95763f6464ffad1a75e0845b0dd53230eb0c6e00fde6703ea9272"
+          },
+          {
+            "time": 61.34,
+            "sha256": "21069c52ec8f4b62bcf42f067a50d4ebf388ef367e5e2d1e57fa6963b9a741c3"
+          }
+        ],
+        "depth": [
+          {
+            "time": 0.0,
+            "sha256": "952ee13168a1f43dc0c106badad5a4a2f85a9f42ee88e3badfa50d0dbd7a3ecf"
+          },
+          {
+            "time": 2.82,
+            "sha256": "df2ac23f58b2d575d80357abe71a0cdde560168691fd1bef0fcdec8b0bbb7d6c"
+          },
+          {
+            "time": 5.22,
+            "sha256": "c1e5d925777ceb481bd6a8a73f9a662d6f33ceff45f30a1cbde075af5ab19b52"
+          },
+          {
+            "time": 7.7,
+            "sha256": "0fff4d40df3065de8558fd34c6abafaa5d5631ff5dfecd02f5d69e756be99313"
+          },
+          {
+            "time": 10.9,
+            "sha256": "f8cb015ba5dd73295de8cb3f896bc63b1a3f8940150fac354a74e3dcd0cdcc6e"
+          },
+          {
+            "time": 14.1,
+            "sha256": "c4ab14dc01d8b5e281a4460f146f18fad04dbe5a30be31ce8c33c439dee8392b"
+          },
+          {
+            "time": 18.74,
+            "sha256": "8404c7c1b5d09a12820c0b738061ce62bb03faf95c13b8ff4bd347a8a5f13d2c"
+          },
+          {
+            "time": 22.5,
+            "sha256": "02d0c20728a9b90e31d618678ff2200d51c8c230767f4711f2125baf73e0537e"
+          },
+          {
+            "time": 26.7,
+            "sha256": "f248d9c29f341a61ae23e4b657c53fe9011578bd0b1138aaf92e28ea6c7b5ca6"
+          },
+          {
+            "time": 30.74,
+            "sha256": "a94f6a59e73b07886e82f76a47bc15180eeb4d791ff6845a43daf2f1d5237ab0"
+          },
+          {
+            "time": 34.86,
+            "sha256": "5f173b17cb67c3fe9df5f5490321ff9d444445552fba15f25372fe6509c3938a"
+          },
+          {
+            "time": 38.46,
+            "sha256": "7f0b9455fa0614125a9b6ee6aa0c8a7695516e9777812e9aa38213c801b5456e"
+          },
+          {
+            "time": 43.06,
+            "sha256": "106cf291a0a0ea372223be95211ef24488b52e842a990dad673b130eef4cfedd"
+          },
+          {
+            "time": 50.74,
+            "sha256": "56938270966669a57477add76ed31343b733af25833751c0418ea660364b7f25"
+          },
+          {
+            "time": 53.94,
+            "sha256": "4a16305c56d0c3bf3030795e781c61a6859b2be164b07411c1d7dbc34e9d500b"
+          },
+          {
+            "time": 58.26,
+            "sha256": "72244db9917d27f45265d1115943d8acc75b43fb49dc532699e2e91181be5121"
+          },
+          {
+            "time": 61.34,
+            "sha256": "da2897a08a6abdbe593dc81ae7559f088618b65a580af0bacdf86053658d4b29"
+          }
+        ]
+      }
+    },
+    "tower": {
+      "run": "s11__atc-eight-ship-four-avenue-ring__YW-codex-astra63__standard__20261212T144425Z-027e89",
+      "sha256": "c2b307fb4fb45d767f2ba4c6938b964de6670c6a7b6b1676055823fbcc5e045c",
+      "suite": "S11",
+      "captures": {
+        "rgb": [],
+        "depth": []
+      }
+    },
+    "handover": {
+      "run": "h8__midair-highspeed-baffle-pullout-a__YW-codex-astra63__standard__20261213T092718Z-657e84",
+      "sha256": "54173a63d68e2cc6d5997a4a2c1b93173bf456bd5093ba74a8b2e0f2f0bcb172",
+      "suite": "H8",
+      "captures": {
+        "rgb": [
+          {
+            "time": 5.24,
+            "sha256": "bfc56ed3fb58556af3205ce07f034824a54cc7500c79b436d3db9f078c635667"
+          },
+          {
+            "time": 8.98,
+            "sha256": "c099ed5bcfaeec7c0a77ad3c5901b908acf3adcb56ad48ac5e4e310594049ed3"
+          },
+          {
+            "time": 10.98,
+            "sha256": "66f78af37b7ccdd95060f859d7b9d5cf289f0ac5f5a04c55a4729d8efcc3a313"
+          },
+          {
+            "time": 14.1,
+            "sha256": "7049632f8510abb183a86c7711b4c5dcbbff31ab88f00f260fffe11a15d8771e"
+          },
+          {
+            "time": 17.6,
+            "sha256": "999f83921b11754583ed3a4f6346124d52c1da45879ecf8d73841eb726ba046a"
+          },
+          {
+            "time": 19.8,
+            "sha256": "05a572a91626c42aa7d0da3ea82847ee5181f97a88b279641f7f8c201903d356"
+          },
+          {
+            "time": 26.0,
+            "sha256": "d41cb271acfe34f32f1cffedc517a81f5a934bc1b52db70126dd34ccb26ce4f3"
+          },
+          {
+            "time": 29.2,
+            "sha256": "08f0761b44b3b4ebb399d46ed1597b329d030cbd48403849751427faeaaf73a2"
+          },
+          {
+            "time": 37.66,
+            "sha256": "d4fdab0cf85789341e77e1f0b0bb118c185546915785654923339ab59395b2bd"
+          }
+        ],
+        "depth": [
+          {
+            "time": 5.24,
+            "sha256": "fa2f346f60f17f4148ca5e07742dff26912ffaca162d2a8872e621632576b652"
+          },
+          {
+            "time": 8.98,
+            "sha256": "6b0ac0fa4dbf16eee93ad8230471939abd9187ccbcdaae83e4216d766f940227"
+          },
+          {
+            "time": 10.98,
+            "sha256": "2f10228637da9634e2892c9cc0c6be83ddfe3ab4b887c9c084905ff322f89c88"
+          },
+          {
+            "time": 14.1,
+            "sha256": "7a21754c43a4672c206d6b444b72b94dde2ec10e25dcdb022cb77f756c61d9dc"
+          },
+          {
+            "time": 17.6,
+            "sha256": "3ae2554ef2edf67fd24296918d25f152465b70361163f53ee23da4bddd6abc73"
+          },
+          {
+            "time": 19.8,
+            "sha256": "1fa2fe877e1300ec2fd2b573dd778b2f6384dd51280064eaad4945491cf14e5e"
+          },
+          {
+            "time": 26.0,
+            "sha256": "d300562ffb6268089fe41986adf478c23727cdcf65433625612d2da4686d85ab"
+          },
+          {
+            "time": 29.2,
+            "sha256": "0343cb0f30d2da0bcdddf254f808d58072c8ce725b3ebf9c70790d9d7468fc9c"
+          }
+        ]
+      }
+    },
+    "triage": {
+      "run": "h7__six-ship-federated-wh-priority-zipper-c__YW-codex-astra63__standard__20261213T090333Z-6adc49",
+      "sha256": "024f5389ef5d142f002988cb053a604ec8ff34b9853dfed511fee7a5a3054d4c",
+      "suite": "H7",
+      "captures": {
+        "rgb": [],
+        "depth": []
+      }
+    },
+    "forest": {
+      "run": "s10__flightmare-heavy-lag-canopy-slalom__YW-cc-fable52__standard__20261210T111453Z-b0df8f",
+      "sha256": "0b5b031045b4f7aa9af7af3a8ffb9d10fb55f02771cb81b69eb5d56b508f5c95",
+      "suite": "S10",
+      "captures": {
+        "rgb": [
+          {
+            "time": 4.41,
+            "sha256": "be9da7f447ce05765f686a70aba4d8c262430b4f89af89316212cac1868e9ff6"
+          },
+          {
+            "time": 15.42,
+            "sha256": "61c9c740f757d5b7789f994263866cce421df00ce2a502721c276cb8ce13e246"
+          },
+          {
+            "time": 17.42,
+            "sha256": "3fef1e29359f02b16818e8509f207ebe2d83027992ecaef3aa6d75333a6a53d1"
+          },
+          {
+            "time": 19.42,
+            "sha256": "fd33ec13960b179b0e29d25bca42a70f5e2ef4acf8f201b9d1fb9408b08b07f7"
+          },
+          {
+            "time": 21.42,
+            "sha256": "e7c4ff1256ecfec1b859dcdcd6afc95e429f1a70e18ac9beb01ee0808a69a3fc"
+          },
+          {
+            "time": 23.42,
+            "sha256": "f79f314a15782d4d3b4a8aeadbd71c0b54296d27d2c94b8a4976ebe7ef8d5b55"
+          },
+          {
+            "time": 25.42,
+            "sha256": "8ed6565307c6d36efcaaca39a2782a20583740328792d13f19a6e99b7358a427"
+          },
+          {
+            "time": 27.42,
+            "sha256": "655a4ffe59c6b6152b8592ac67333ac575890126af088941c651f38769c4fb80"
+          },
+          {
+            "time": 29.42,
+            "sha256": "956249674ba0f96d3de0105a69532931ab6145864bcb0738f3f9f9bb74213b20"
+          },
+          {
+            "time": 31.42,
+            "sha256": "8e886c3e3ba3a0444a8099cff9221de48ee58d1f2ed421182b4d9452629347fc"
+          },
+          {
+            "time": 33.42,
+            "sha256": "ee32b427ec96a62875bcd9e191f2ef2134f586fa455f7495b95c5cdc4dce9346"
+          },
+          {
+            "time": 35.42,
+            "sha256": "9dee261255e20ea3cbf965c48172e61d9fb1c61308e1efdedec3ad7a0cb604a1"
+          },
+          {
+            "time": 37.42,
+            "sha256": "59d9863e74cff0ba07900b04a49320f786f5e429557681362eda817b55e158f5"
+          },
+          {
+            "time": 39.42,
+            "sha256": "5bf24d877294f3c9191a6cd7812446294113f76e4a96043b3c48e516286d36a4"
+          },
+          {
+            "time": 41.42,
+            "sha256": "463578080e55f692e38bcfad4dd5a1d36abb2d9362ac5d211e8065ea1c89f8c3"
+          },
+          {
+            "time": 43.42,
+            "sha256": "b897b0bd0064c0ccb16d5a6b52f238e5e33ca9d0eb4050104b2606ca265941cd"
+          },
+          {
+            "time": 45.42,
+            "sha256": "c5af2b818505f94c857267840dca89fad573c67de0fe4c9c80ec644231c55430"
+          },
+          {
+            "time": 47.42,
+            "sha256": "067bdd6ef5553faf9dfb1ed17f2dd348c254d52ef22b58080afd98073a53b1bf"
+          },
+          {
+            "time": 49.42,
+            "sha256": "1615a5219de81dbcb73c0ef6f0768f4ddd9a10e9965080fa1bdb12c260b1227d"
+          },
+          {
+            "time": 51.42,
+            "sha256": "ad67e1f29bffb22d4d271c9070124e32d7cdf0541eb3321578424587cdd7a42f"
+          },
+          {
+            "time": 53.42,
+            "sha256": "28a558f91ed4efa41c408192eff92bc54da13bdd5ee5bb20776ce11c6fd88f8c"
+          },
+          {
+            "time": 55.42,
+            "sha256": "2ff4b7fa20628bbf66765617d1532c9f30acaa89a95436103e5d18d540950c02"
+          },
+          {
+            "time": 57.42,
+            "sha256": "4a82e17bc25e429699ef71d02f969627c965bc72d848fe918ec1384a878e8150"
+          },
+          {
+            "time": 59.42,
+            "sha256": "cfc8d10575900ebb5162e085ccd7b06edae21a48c2378ec3af9da52fe72713fb"
+          },
+          {
+            "time": 61.42,
+            "sha256": "717f9a04b428068175fa44e940c448b091a90e72a748243c3079f5afd2c83674"
+          },
+          {
+            "time": 63.42,
+            "sha256": "6e969e461331c722605f1ec3055f8a193f7a67e27bb79236a426429cb04b30ac"
+          },
+          {
+            "time": 65.42,
+            "sha256": "6939ec28c2a967581140a6396c2a66ee6aae25d8faf22ff0c6ea0dd083ac859d"
+          },
+          {
+            "time": 67.42,
+            "sha256": "db3cae95c88db3b866ceda6027ad1826f537c17aa5f7aa535a6d48e6496faaab"
+          },
+          {
+            "time": 69.42,
+            "sha256": "b0674ac4a35ce8871b241212a9f46c79cb491d2cd53d0f3ed3cf6920d5e1b0b9"
+          },
+          {
+            "time": 71.42,
+            "sha256": "7cd692386c8d22922140b4b1bd4850c5eb202ece79b2322d3a70b7a7f356a2cc"
+          },
+          {
+            "time": 73.42,
+            "sha256": "a49307f1061bca317543dde4f2c351fd3cc5968094be4f1eb43b60a67d8b95a8"
+          },
+          {
+            "time": 75.42,
+            "sha256": "7c1ab517ce1aeaa152c6852cf33473a58a922e586ff4909261bab2e03e4acb10"
+          },
+          {
+            "time": 77.42,
+            "sha256": "161861a81684f4435b58ccd86a8a0bcb9e6ed9179b8c50cdce3a1db45d9f7a57"
+          },
+          {
+            "time": 79.42,
+            "sha256": "8ed8cfd8241b18077e21011f3c991cd55798ba1436cb8add1094216a2290a168"
+          },
+          {
+            "time": 81.42,
+            "sha256": "e05406f21c00decd87815e371781a852e36cda776fde9d954ff6357b2ec86e3a"
+          },
+          {
+            "time": 83.42,
+            "sha256": "92d4c1291a4c0524e8e3b6128716a374fc1475bc6079afc3ff5337861d80c735"
+          },
+          {
+            "time": 85.42,
+            "sha256": "3671fa1d296b451d45bd8f3427a397c137663f1ae1c7628609f9c8335682971d"
+          },
+          {
+            "time": 87.42,
+            "sha256": "44004dfed837abf08b1c64f1b7dfe44eef95ea3b75e1c293ac1d279edc7814af"
+          },
+          {
+            "time": 89.42,
+            "sha256": "79746510e0a1fbff088f4a03528bcad182b00d3eae2d9b3e081918b31ae7821a"
+          },
+          {
+            "time": 91.42,
+            "sha256": "537140c942e79678d000db7755fbe731b232502b6771064a3e56e9c890a7aada"
+          },
+          {
+            "time": 93.42,
+            "sha256": "5588a8fc158c506a07a8f7358405fa58172606227746febdb4018d40d152d5c7"
+          },
+          {
+            "time": 95.42,
+            "sha256": "e7a9fc570cc0122289724d4dd7aca9322327954f0f80aa86acc12471c09c2b8e"
+          },
+          {
+            "time": 97.42,
+            "sha256": "96ff1270a18c4716e7071bf0b2f1fef4db5fc6e8ed59a42cd1c00a405e306ef9"
+          },
+          {
+            "time": 99.42,
+            "sha256": "f796e50cdc5d0f3f651a8db8940616d99cc391de7ce25c0e59a3f76e8893b536"
+          },
+          {
+            "time": 101.42,
+            "sha256": "72a48aca0f144e4d8e0933b2b6fc883b1ed5717578d20fb41e4c189f0ca9defb"
+          },
+          {
+            "time": 103.42,
+            "sha256": "28c1a545b01a739e260115b379f1670c362ffc64c4aa07243fe7ce2a32d6abfc"
+          },
+          {
+            "time": 105.42,
+            "sha256": "9c945fdc88d4f2c3522ac6f14630f4b000f6f70f60341cbb31d8ba56b82da2aa"
+          },
+          {
+            "time": 107.42,
+            "sha256": "9f5befdda0c273f8eacc6bf1f28df87d7503b007c0e8ee7636f90f029b47cf5d"
+          },
+          {
+            "time": 109.42,
+            "sha256": "217b7f1f995f64bb79f38f0eda7e3a84eebe905db62e1f24c31a06a60abceb30"
+          },
+          {
+            "time": 111.42,
+            "sha256": "0c3f93730906d7a14717a46c58ce390185b3a7bcb4e67116139831741cabcea7"
+          },
+          {
+            "time": 113.42,
+            "sha256": "4fdbd652b9be2d9a39a42252c6abe490f9ffc35c89e14604d705c8dcbd6bb806"
+          },
+          {
+            "time": 115.42,
+            "sha256": "d44227c2db28f6d997a3f0159c61969439d06398d346c846c4ef9de99d7b98b3"
+          },
+          {
+            "time": 117.82,
+            "sha256": "1d63645758de5735d6e9cadc88e13e0731f5c3284f4db3875ba9fa99e049963b"
+          },
+          {
+            "time": 119.82,
+            "sha256": "4fa7c75bb3b6b46650daeafc4500eaa69fa76a9738fe754e1c26604c68d21b9d"
+          },
+          {
+            "time": 121.82,
+            "sha256": "e3bfa67a321f280a55e82f69befb91ee193eac78bd7455e77de1abaaef05124a"
+          },
+          {
+            "time": 123.82,
+            "sha256": "b32ad81cdeb65d80ea897beb0776e1c075237f04de39c2767b32a43ae3742f63"
+          },
+          {
+            "time": 125.82,
+            "sha256": "fd50f437fc073821a00287f24f99e526cd38ff3972bc8bf56f9e751eb09aa2e9"
+          },
+          {
+            "time": 127.82,
+            "sha256": "7ada3c3b74c9dbb184c5bf5b959c16790c766ebe57caf8f6b5226179f8f99f0a"
+          },
+          {
+            "time": 129.82,
+            "sha256": "cd4effdf77e23390da8092efbf67c09013d46b5857482a920c4b6fc9b2af40e7"
+          },
+          {
+            "time": 131.82,
+            "sha256": "3676fb92eda13cba84857aff85541a3ea846214e3ce6c9b6441c5da0aa02b9c0"
+          },
+          {
+            "time": 133.82,
+            "sha256": "cd37eac5d7c361d2b1881f3dbaa350093d25a7f109738ece4bbde84f61151e72"
+          },
+          {
+            "time": 135.82,
+            "sha256": "47363b4fe28429770903de63de8937e46c7db1fcead12f701a2b1ea0fe070c29"
+          },
+          {
+            "time": 137.82,
+            "sha256": "f6074dd7194820ec1022d17d1e759560f912fba69639e17eba39fe239adb585e"
+          },
+          {
+            "time": 139.82,
+            "sha256": "e3b662c9d2a1fd4ab25a7f171bd6661ee9be27f27db8056a662bcedca319a64e"
+          },
+          {
+            "time": 141.82,
+            "sha256": "0559a8c4ee33b0f1313d7994532cfecdb0ace24f57e1d24af78bdca94a4ffc6b"
+          },
+          {
+            "time": 143.82,
+            "sha256": "2260e2c0fb3f8c687ddc526b18d12a931a989f63bfb9dbac620f1dd87be0281b"
+          },
+          {
+            "time": 145.82,
+            "sha256": "7f9a0411308b5c90481d07e9b62db8351f2c9e27d527dfedaba39d73b5a0efc3"
+          },
+          {
+            "time": 147.82,
+            "sha256": "6e5151eda0c1d9a5bc39ed24796c2c800f9623999eb30e0104f43ba12a9a63fa"
+          },
+          {
+            "time": 149.82,
+            "sha256": "5826f5169b4ae74311a27fed43ac3c5704d0e4c7e939b80b1001d5830c6bdf29"
+          },
+          {
+            "time": 151.82,
+            "sha256": "09b558a11e69286630f4b20e71621dd51ae5cdca63bdafa11995a6a1fbef4e85"
+          },
+          {
+            "time": 153.82,
+            "sha256": "140b85bfce70c40319501c3b49d7ccf61e190242602abd524f8df8fd9204b4b5"
+          },
+          {
+            "time": 155.82,
+            "sha256": "13c1335fb9968cf0cad906b2678b2d8bfe6cfcfcd385506ca5f164a1e09f2875"
+          },
+          {
+            "time": 157.82,
+            "sha256": "6aa7b3ba231067f1fc51e938462e9fb5b78910def7d07cec85cd327110ec5341"
+          },
+          {
+            "time": 159.82,
+            "sha256": "e2cd9a0447b4d54985762c4c2893fef6980def4a6398f36d5cedeb8dfe0e3d5d"
+          },
+          {
+            "time": 161.82,
+            "sha256": "05fa9dcb833c75bd71194ce2ca1f9bddf9ca194b9f2e92d8fe593d87609710d5"
+          },
+          {
+            "time": 163.82,
+            "sha256": "71a9a497121f815a48804ae86a5331d6416d15574143f44f4a585324a9024e6a"
+          },
+          {
+            "time": 165.82,
+            "sha256": "a86fae77c03e52bc9e6e20c377d6903dd2e763c08b78c53f810c27a0c4bd8e80"
+          },
+          {
+            "time": 167.82,
+            "sha256": "3d9b615a75b28b5edca5b7c1f1764f1ece013ae74aac516da6c51c28f17c6ab1"
+          },
+          {
+            "time": 169.82,
+            "sha256": "7669d50360aed158850c194231ea4dd73ef14a79a5875a1da1450bc482fb775c"
+          },
+          {
+            "time": 171.82,
+            "sha256": "09fdcb30e115ae3bcca2c04f99bf037cbfa31735194633c8b1a13ff9369127b7"
+          },
+          {
+            "time": 173.82,
+            "sha256": "a005ecc7759c97b78a39ce0a26757ffffeaf2313d58614826f3512a9b0df74f6"
+          },
+          {
+            "time": 175.82,
+            "sha256": "4936ca31bedd602a38a26f791c8eb877d82a45935c78c13b05f5ba23dc9b5fc0"
+          },
+          {
+            "time": 177.82,
+            "sha256": "87e3324eb8e13c4b9c4886dd0c75450bd4a787caa2f5617963870d35b2c10c31"
+          },
+          {
+            "time": 179.82,
+            "sha256": "66c3b9b6685873273ec8a2cdeb1971069a520b82b1ebb3a61adf5ba2d272b599"
+          },
+          {
+            "time": 181.82,
+            "sha256": "42cfb085b150fa9812d2b74f1001b9fb78521dfeb4db429661895be88eced962"
+          },
+          {
+            "time": 183.82,
+            "sha256": "165ad5376fc99189d19dc6ac271f4f21d4e3eb4a21171193e8b2a57cddf76fc1"
+          },
+          {
+            "time": 185.82,
+            "sha256": "c69e8f7916fbd7abeda4702630aa3c3ddda031e540381e8a8ab1493f83da8b0f"
+          },
+          {
+            "time": 187.82,
+            "sha256": "2d1a638b9572688cafc985894a2e83946fab5580a4b9753e7afc87ab87081ad5"
+          },
+          {
+            "time": 189.82,
+            "sha256": "7d9f72f3795a4a5ef3ecfb80fb11a4cad81502a173cba736ff6dcb6608b0ab05"
+          },
+          {
+            "time": 191.82,
+            "sha256": "4184050d64f47413d35dd7cf2d8d0ecbc1c5f0b2ca21c4b5b587d26625e2ed66"
+          },
+          {
+            "time": 193.82,
+            "sha256": "50f205e987244ed1b19f5d88f8edc8c232b68342dc5cc38b7e5266e12c22bf4d"
+          },
+          {
+            "time": 195.82,
+            "sha256": "1848b67357e2c344ff8e4b4aefe7c786312d7d1d360d47dfa83634655eca611e"
+          },
+          {
+            "time": 197.82,
+            "sha256": "c4dab0dcaafd5a46e7484d43b5f9e02d4fb950136dedc3ec576009f8208cb0aa"
+          },
+          {
+            "time": 199.82,
+            "sha256": "14947db0463bee20f19c82f9b961e9c569561c00129b95e910f9c86d260943f3"
+          },
+          {
+            "time": 201.82,
+            "sha256": "b45f20d13c4493576fed28a1a45857657a1e7f1396d42669e7ca63d82f140f11"
+          },
+          {
+            "time": 203.82,
+            "sha256": "02d9d8cf83ea51e2024b8b30448ee4ecea9e94fb8b9975942b1e767b785189d5"
+          },
+          {
+            "time": 205.82,
+            "sha256": "ab2ae43941d2dddd7bc364a2ec15188a9f994f414c24637232cd1cfbd9075f0a"
+          },
+          {
+            "time": 207.82,
+            "sha256": "cce161fdd828b8ea10279c0d0debc011810b2ec9fc9b22ea52a9a729aa5355c3"
+          }
+        ],
+        "depth": [
+          {
+            "time": 4.41,
+            "sha256": "6aef00f63f2728aff7cfd89db264b2331f24f19451abf8c184f251cf1d9fc834"
+          },
+          {
+            "time": 10.91,
+            "sha256": "0bc7638ff635372727ec5398351e2f60f10c6fe4869bb4c249067337fdf2a4fa"
+          },
+          {
+            "time": 13.61,
+            "sha256": "ada622182f2bdb8d2da75674dec7619af0932e226f7aa85aa9b8aa57d732aa13"
+          },
+          {
+            "time": 15.82,
+            "sha256": "02df3db9594384bc795ab47fd084152c9e5acda91afda0d1b60e9f963ff4f2d2"
+          },
+          {
+            "time": 17.82,
+            "sha256": "9504b3cc7ad1b6650a522e115e85d1d8ef209a5dcda8524f36736a85d1cbfd3c"
+          },
+          {
+            "time": 19.82,
+            "sha256": "b09aa11a82283a5fabce5142beacaa23f021937d5d977c248bce85f717826be8"
+          },
+          {
+            "time": 21.82,
+            "sha256": "6d3b9d1a316808d4a47143103b64db971f0013e268950674bf83aaf44b067892"
+          },
+          {
+            "time": 23.82,
+            "sha256": "a21cc6c575f917a02ea0424598172d17cd5431aeb4c13dd5615ac1022ec6521f"
+          },
+          {
+            "time": 25.82,
+            "sha256": "b61515c049366ee27f474e16c82b2e6b50c421d748ae6cb704b06aeb4e7863c8"
+          },
+          {
+            "time": 27.82,
+            "sha256": "14788acdf4e2dc5068dc26b10bc32fa597757b0b3cf87d5e83e44783221b7eac"
+          },
+          {
+            "time": 29.82,
+            "sha256": "0d1cf0b283fdcb585aaa6d9582ae512ff9d2635790e3d26033db2d5e0a1c74f9"
+          },
+          {
+            "time": 31.82,
+            "sha256": "332438c5a465768f9b3ef9fe18184af04d38365a3395abf3ebf12609310d7746"
+          },
+          {
+            "time": 33.82,
+            "sha256": "4e4022943653d4fe6d2c2f822b95efe99794e25661dc19d07474bf43ca14120e"
+          },
+          {
+            "time": 35.82,
+            "sha256": "de7034af8eeadbdd139716c75c1afaf6f2d3310a988e977bb483cc4e4c51a325"
+          },
+          {
+            "time": 37.82,
+            "sha256": "6d81cbb688d3886cbcf5f2971af91dad237e4af86ff822bbfcaaaa6c11ccb53b"
+          },
+          {
+            "time": 39.82,
+            "sha256": "ee45884fddd6223efc9b7934857a3ad99bcdb157dd8d283ee411b4b2828b11c0"
+          },
+          {
+            "time": 41.82,
+            "sha256": "9a476388dd4d0eb7fe9331eeaab748420a78449414a704b92788706ee1320e1e"
+          },
+          {
+            "time": 43.82,
+            "sha256": "f4960ed0e5f57f6d370a5eacd849f66dc50da7d59287518a76fa990fb25f43c8"
+          },
+          {
+            "time": 45.82,
+            "sha256": "ac85440050bd96b78c7cae969984b45a2d7077017331f17535a34cc6b41a40a8"
+          },
+          {
+            "time": 47.82,
+            "sha256": "e625ef98df81d86482b4d3bdd832cfa983973b3725a79e5cf0896437edb6faa5"
+          },
+          {
+            "time": 49.82,
+            "sha256": "34dd99e26ea6e80d937389b3b85f491e0a10ad7f3284a26b3cb2775ff74accbb"
+          },
+          {
+            "time": 51.82,
+            "sha256": "3c0acd99e9ea08bf47beb928f8dd4db0ecddfe238046a5506f1b617a27a379b3"
+          },
+          {
+            "time": 53.82,
+            "sha256": "e6c634c7f4a6f38dae077353e33b434777ddd5a0d6c134c51f4c99a2f1a91149"
+          },
+          {
+            "time": 55.82,
+            "sha256": "603ef7f8e03083a02f45b4fd1c6260d3faea7f217207b415861fb3cedbdf3489"
+          },
+          {
+            "time": 57.82,
+            "sha256": "73aa2b9bfe9de629903ee243e1a91127179c8fef8139fe019f3fa826e88c387a"
+          },
+          {
+            "time": 59.82,
+            "sha256": "4697faa8a347e5c05b3894f119f9b792e88d7a8bc1d7e51e8cba6e094dabc033"
+          },
+          {
+            "time": 61.82,
+            "sha256": "05c5fe50dec3b23b2868029533ce6ea69418a1ca8e111ca58aee2fda15e78d9c"
+          },
+          {
+            "time": 63.82,
+            "sha256": "b02268d52007ea82a695a42045b0409f57617aae476ddc6fe09b7d424a91d284"
+          },
+          {
+            "time": 66.22,
+            "sha256": "d6d8e10608d172edbcabb946166a9818b37d5c8d857db754e5ff32804f4fac41"
+          },
+          {
+            "time": 68.22,
+            "sha256": "45bd34a7dd57234916b9bcf1c4fa5023e23e0f8e128b620262ac73f4820ba21e"
+          },
+          {
+            "time": 70.22,
+            "sha256": "d8ad68e8a1979d5b32659ed5b94c1f21915b842e4e9276445cbe7c73c1b9aa70"
+          },
+          {
+            "time": 72.22,
+            "sha256": "9bb05b18a3ba4bcb5d88aafa5b0314fe47944e226c3debe38d3e09b7cc6d3fdc"
+          },
+          {
+            "time": 74.22,
+            "sha256": "5dbaf469fc2f2372e623f7a98bd252c5a4541af36691f8d5d954d0dc65d0ddb6"
+          },
+          {
+            "time": 76.22,
+            "sha256": "6ae9fcb0bb83558a77cd5673f6ccc417e2aa286a9a43cbde11003c557c491795"
+          },
+          {
+            "time": 78.22,
+            "sha256": "19e6879afb312bc3ad183e3eac8cf07494a330a191a63f4937c91e39ac9dce51"
+          },
+          {
+            "time": 80.22,
+            "sha256": "373b7a5999bce3364fc882e01b5da1bd849a42b53263988aeb676ae7640b7bf5"
+          },
+          {
+            "time": 82.22,
+            "sha256": "64bc22c22eee4d4f1fb2aeb4d58319d3313095546472aaf4dd61b06da75ac005"
+          },
+          {
+            "time": 84.22,
+            "sha256": "b23c01dc6e65a7e7157061b535a7ee1c91ee289326dccc655cbf556b89562122"
+          },
+          {
+            "time": 86.22,
+            "sha256": "8a764303be90fa6bb64613031a97756d8edd9319ee6c8d114bdda51e5ca7bdba"
+          },
+          {
+            "time": 88.22,
+            "sha256": "af57994da7295acbef8daca1050d6bdba06def470bd38a4d74422b718439eeff"
+          },
+          {
+            "time": 90.22,
+            "sha256": "05e15670fd648c4b6341df4f06dba124a3ae75008e394ae7e289945a1a437d01"
+          },
+          {
+            "time": 92.22,
+            "sha256": "112d51c150692cd952e18343d2cde4ea4eb8ca1d796b9b00022e1f9c0c4d82c4"
+          },
+          {
+            "time": 94.22,
+            "sha256": "82aafe9bf174a578d8109409e4d28122b3ed31e97f57b2bd43be4731157d9b36"
+          },
+          {
+            "time": 96.22,
+            "sha256": "70527667ba58d04f8e5583648153dd78fadb1d1ebe95b73f6a60ba3157728d17"
+          },
+          {
+            "time": 98.22,
+            "sha256": "612c2a66bb3c621fdddf06940eb75c170bc275b44d13192f6864323190b194b5"
+          },
+          {
+            "time": 100.22,
+            "sha256": "b6436d51b51a24f1f87ccf0372439a4c21f2b25d1611d37f52121e0238631d1c"
+          },
+          {
+            "time": 102.22,
+            "sha256": "a39278350cbc7c9d2f620ae24cfebcfb0305c74cdcffe6aeeb2ead46336dcf0a"
+          },
+          {
+            "time": 104.22,
+            "sha256": "03d7bb2aad174074dd9599cf73944f0f8c23034cd1203b44c39f70ca7ff82b7c"
+          },
+          {
+            "time": 106.22,
+            "sha256": "8b2473fd23d67821c5e5a069c4b0f2d511cb3091048a8dff171050a92c7ffe70"
+          },
+          {
+            "time": 108.22,
+            "sha256": "110090204c2ea3926c4421d577dfb2d988b675bc4c329c298673608043ef1338"
+          },
+          {
+            "time": 110.22,
+            "sha256": "b5d8a74d14cf7d0918128f822227b44c392ef8ac6025706639135f48b8d2e9bb"
+          },
+          {
+            "time": 112.22,
+            "sha256": "2dd79319e38913251c46726625ec120f27841cfe827370254b23f62968983306"
+          },
+          {
+            "time": 114.22,
+            "sha256": "20a2f8ee120ef6e5cae8aad3e227b8a829ccc43ff041fed3ca92855eb01e91bb"
+          },
+          {
+            "time": 116.32,
+            "sha256": "affdd9eaa74279d69e44af88bd82fcc8214b6684553f730b9cfcd00df8c28770"
+          },
+          {
+            "time": 118.32,
+            "sha256": "c5d96c8d7f5a8536b9830a828542c53cbde34291e1b4f26190ea010f79aed4cf"
+          },
+          {
+            "time": 120.32,
+            "sha256": "67c84698783734ea7d79d3658b65c030864db627e9ac1a9f0bf5a014057ffafd"
+          },
+          {
+            "time": 122.32,
+            "sha256": "029492955dbdce65e15ba72bb93aff5691f36396ca963614073c3eb3db0d75d5"
+          },
+          {
+            "time": 124.32,
+            "sha256": "69ad02ae2728b780b4d375ddc062731c9ac2d0f68d296d2294ab99dc11878668"
+          },
+          {
+            "time": 126.32,
+            "sha256": "20faeae44b6c357708db8da31da3ad5419811fe1f7ff6fcbbf5fd19265b3e098"
+          },
+          {
+            "time": 128.32,
+            "sha256": "d33e2c8a3be62b436eca76907037f68b28f147827ea651ef8ce6a3c96bd2f700"
+          },
+          {
+            "time": 130.32,
+            "sha256": "ff4dd485b4e54581814b2333a8311906d34517201028ee79112e0f46618cc1cc"
+          },
+          {
+            "time": 132.32,
+            "sha256": "40fd891e8c7201ecdbba02acfa58cc787f57bad1c8fd46575e8320562dc201ab"
+          },
+          {
+            "time": 134.32,
+            "sha256": "bc24d4669cc8d5840d03654084c59a029ef601b6bb805c4903c49e922aae0575"
+          },
+          {
+            "time": 136.32,
+            "sha256": "85bf77fd347bef324eb75bff4200a15e2bcce8ebac3498ae0777103690481ab5"
+          },
+          {
+            "time": 138.32,
+            "sha256": "29c7b8fc8421ec5e90d9542ccd7fbe3c0089ddfa0357db78d73a7893c24e7d31"
+          },
+          {
+            "time": 140.32,
+            "sha256": "ceb5fe5be177aabf29a220e9745d0381c8a35e878fcb175ca5911f8f3edd83c8"
+          },
+          {
+            "time": 142.32,
+            "sha256": "b7fa9f3982a029d137933007456f515127589225a42e22f617f18c84caba90d3"
+          },
+          {
+            "time": 144.32,
+            "sha256": "146cea0d15e5ed0d32c4aa3f7e7e69148a0ee569e92907ba654cbce97989c68e"
+          },
+          {
+            "time": 146.32,
+            "sha256": "8a70f60d62f8a0c042224fb12e5b8059eb968908791e27a775b4495f28041862"
+          },
+          {
+            "time": 148.32,
+            "sha256": "6ff83ae794dbf24d495dc0d7fe49f746da6a450c80655a44cdce9eb5960983d5"
+          },
+          {
+            "time": 150.32,
+            "sha256": "8c6f7cf9b7108fe3774d0d01f080ff4b0ee2e5a3e3b44ad5d2782ddf6523826c"
+          },
+          {
+            "time": 152.32,
+            "sha256": "46d10e797ffcbbf8247f75826bed4825b6e63568e28e1de05f465ac8dd51febd"
+          },
+          {
+            "time": 154.32,
+            "sha256": "68d3f3bcc06ed4dccbe467b63ea6ab6fabbf6547ebd3d14aaf3bf106c3d05846"
+          },
+          {
+            "time": 156.32,
+            "sha256": "fb13c5cb82674c0bd59a568dcf1618f583996be97ff9f8d53033400675b170b3"
+          },
+          {
+            "time": 158.32,
+            "sha256": "e1eafb07d4c2156f8cefb24875e05b19cd792a0d33d368717292f605959a4d3a"
+          },
+          {
+            "time": 160.32,
+            "sha256": "02b82ad0ff6c41ffb9eb757265fc20956c31f0a73528be0a0053bce458c7ad17"
+          },
+          {
+            "time": 162.32,
+            "sha256": "5e76620e95e4e2b1cb7ca326ccd30b7faab1eb67a16215a7e0b6b19c34e80a38"
+          },
+          {
+            "time": 164.32,
+            "sha256": "83bd9d10cf0cf5b8b6bbf4ccdca7bc5e55cf1f6c345261249fcd9942a14c502d"
+          },
+          {
+            "time": 166.32,
+            "sha256": "d22b1ac6232b8fb7047a69c7cf8c73d6765785b03f3557ff0c31040bc11b48bd"
+          },
+          {
+            "time": 168.32,
+            "sha256": "f4cabf98bd7856bca48e1db30dd4985b290a48e85ae889ee30235fe7ca50948f"
+          },
+          {
+            "time": 170.32,
+            "sha256": "1430d7e5d8735637f3425ad146a76b74f7fb3cae6e36974c30dd066725a1b73e"
+          },
+          {
+            "time": 172.32,
+            "sha256": "dbb18bff66c570acc5fb87299d4c125696de50995730583d35cdadbd11423ab7"
+          },
+          {
+            "time": 174.32,
+            "sha256": "99316619730f906fbd979331b7deaeab2192c3f27b9cd374017b6d0a029873bd"
+          },
+          {
+            "time": 176.32,
+            "sha256": "d0e8513364ddf4f22a6ec9aaf30ca506139dd880e895e8aaa1d155972cc5ba85"
+          },
+          {
+            "time": 178.32,
+            "sha256": "53d3426ac0dae2f5b192348841a3ef1cc766d94a874360fd96b2151012c0076f"
+          },
+          {
+            "time": 180.32,
+            "sha256": "ba2e7309e8a7d7b604a1be37c3f8bd086f637ce68e1968ad92858aaf9a0cc99f"
+          },
+          {
+            "time": 182.32,
+            "sha256": "5a84b510d30c9e0d386014a5cb77e72263be8d84959152605f272ab040abb29d"
+          },
+          {
+            "time": 184.32,
+            "sha256": "f2537441fb919ab3076acbe484f75a55ccae8f7ce173c789fc301f23e2777405"
+          },
+          {
+            "time": 186.32,
+            "sha256": "ef47452313b16d6534425875944002677494c00358935d6a4711f4b2a1cd8e36"
+          },
+          {
+            "time": 188.32,
+            "sha256": "5ec04c04e8dd7d45f936efdd4094557537460b2e51bf463d5e0a57142a3f5676"
+          },
+          {
+            "time": 190.32,
+            "sha256": "ef1236ae1d5f6e490f5e83779d107c97a38fd50c40af93dea346ab4e8a195edf"
+          },
+          {
+            "time": 192.32,
+            "sha256": "626d4bdf8c841b127b1bd478d02c40ed38dbdf4d86d8c228bb065be3c67f0221"
+          },
+          {
+            "time": 194.32,
+            "sha256": "cf248769ee9a88c48c614dd59b16313cc83a6eecddce5490e4fa152a26ddc3d3"
+          },
+          {
+            "time": 196.32,
+            "sha256": "f8d68bb230833ec0d20ee743e7f998eba8378efea23bfc3bc2f50a3d9864a2b7"
+          },
+          {
+            "time": 198.32,
+            "sha256": "6d39752d90c609e02afcea37b95d2e463400e014a5384315ee34742f8be9417e"
+          },
+          {
+            "time": 200.32,
+            "sha256": "7ac252b0afdcb23f43e478abb0dd8a7f3949a95206b5e45363db2e1313f65a06"
+          },
+          {
+            "time": 202.32,
+            "sha256": "d837963e67af6a4b0211919e1cf196015a03c95940c39031c354c231d7f821a0"
+          },
+          {
+            "time": 204.32,
+            "sha256": "14ec8e05f7d3f4f5a4635cbc64153c1f24f8d4d6183fd635f6d8592412e255ac"
+          },
+          {
+            "time": 206.32,
+            "sha256": "2854523805f2a405f81174ce97eec765e5dc3f07e3c81b2b9f82b5ef5a921609"
+          }
+        ]
+      }
+    },
+    "city": {
+      "run": "s8__cityenviron-stereo-alley-gimbal-patrol__YW-codex-astra63__standard__20261212T091217Z-485476",
+      "sha256": "fec8bda5422d34ede22f5b7db41bef2afbc7a942aeba7571224ab764f59c8028",
+      "suite": "S8",
+      "captures": {
+        "rgb": [
+          {
+            "time": 0.0,
+            "sha256": "277c1d8e64ae1d7f19eb11e004372a510e24d9405e8b4d848112d121db3e211b"
+          },
+          {
+            "time": 5.78,
+            "sha256": "7424333381f3365fd9665e32b3f537582a803745089a9180dd8550a1a38f0646"
+          },
+          {
+            "time": 10.38,
+            "sha256": "c7a47ad7a25da3e9b11576c14386761e3e0727bd27f13fd81f6ff7573d838644"
+          },
+          {
+            "time": 15.38,
+            "sha256": "834de07508e42b07053aa8ba530cb1c0d93488108006e70a467074cc00ee4cf3"
+          },
+          {
+            "time": 19.0,
+            "sha256": "e53d0bbb4f25706fe40a5ca7054bb3e1ea63f5a0f4d020cd334ae1a952d62d3f"
+          },
+          {
+            "time": 25.0,
+            "sha256": "fa5e3dba19fca5134a2257aef3b3369ba6d580dfa712e2776950510b757dea02"
+          },
+          {
+            "time": 31.5,
+            "sha256": "3cd558542b174002585baa810f10f333198e92ecdc8b534e895a602d3242ec6a"
+          },
+          {
+            "time": 37.38,
+            "sha256": "3a6814f9233649fa275d3189b1a22459036bf8b881af5f546800ee5f9ad81f04"
+          },
+          {
+            "time": 39.96,
+            "sha256": "6234f9e827e30528efa6745d8ebedd50077711163b74afccb6fb3515c5b82c9a"
+          },
+          {
+            "time": 46.46,
+            "sha256": "f917d36c568f72638485f0a0e8a307778bad26b91fb7be48ea1ceb7e25b55637"
+          },
+          {
+            "time": 52.56,
+            "sha256": "5c8e4fd9542bbb55676d1a4e663dc2e77a39d1345d8cd7177f7d770f02bc8249"
+          },
+          {
+            "time": 57.96,
+            "sha256": "85279af30fdd0c92baf39b13c6f85d1c40bd1fc763d849a5feda74d47be3394d"
+          },
+          {
+            "time": 60.28,
+            "sha256": "6c92ade7b3bf9f873b3a0f7255f47499afeb365a6f249eee56a32790846a57bc"
+          },
+          {
+            "time": 67.28,
+            "sha256": "900e925129d4265ac782ee3d6f66a919528de61ff213ca5eec72d2568a07bbd6"
+          },
+          {
+            "time": 73.92,
+            "sha256": "b74d8e2089fd15e72dc107870c2d9d9a6d0b3a1d2f2324421eb5ccb08b226af9"
+          }
+        ],
+        "depth": [
+          {
+            "time": 0.0,
+            "sha256": "13038ddab24e518a38669c8829a2418ccac0f5e2e27c829d936fbdcf8e8c76d0"
+          },
+          {
+            "time": 5.78,
+            "sha256": "43e112ce62bb6084a9798acee218d58a9bb7a6b7a0ccbbeb555c85d8f311448c"
+          },
+          {
+            "time": 10.38,
+            "sha256": "3cc69a0b39586476b53f69023c98ae2f96db2cf67a75a57fdc8cf353671640e3"
+          },
+          {
+            "time": 15.38,
+            "sha256": "95bae2fc3612e41c7798129d20b7c4fa24d6533254d038fd8ee16aa5244b842a"
+          },
+          {
+            "time": 19.0,
+            "sha256": "e9f73112cfc38107bb77fc87cee5fc093d85f304c3cf9b061fa11149f18143db"
+          },
+          {
+            "time": 25.0,
+            "sha256": "c1aff1aa3d7d048a3db54b73265884a254605ef38d2c587c95a3cecd031abeeb"
+          },
+          {
+            "time": 31.5,
+            "sha256": "5f2623d3879f8b9c3762e70c38074e33ba99c5cc68730f3884a7c4a5906f308e"
+          },
+          {
+            "time": 37.38,
+            "sha256": "d86da631e288bbbb8958d41c74b5f1276f35aafec6db55d7b96489f99c77ac70"
+          },
+          {
+            "time": 39.96,
+            "sha256": "5ba25efd9c900fede3d0c6f6e1d6e31e8a33ab33dc7943aadb14df4cb3018a6e"
+          },
+          {
+            "time": 46.46,
+            "sha256": "756bfd22666529253c157a917264de47c6eba56b24be0cc268d6de32330b8128"
+          },
+          {
+            "time": 52.56,
+            "sha256": "b4c0a9ad4158923f574972438a909f50db88fc1dd71d4a02fcbec4449bf2709f"
+          },
+          {
+            "time": 57.96,
+            "sha256": "5f8428e874d0cb69c417b006e534e0af297f91a16fd6912454eac509ae38924e"
+          },
+          {
+            "time": 60.28,
+            "sha256": "5ec85a384ea3647728fc2d57d94de4da5b1e549d758f86e17363ad5d0e1c9224"
+          },
+          {
+            "time": 67.28,
+            "sha256": "0188bb5f722d7ca3820e9a50f00a3aa7ac014d5129fa50e679b4faaf2d0385d9"
+          },
+          {
+            "time": 73.92,
+            "sha256": "a1b520c11624103e735deb4c021fc33e7aa678730d7315fc32e91cd4fd9d16f2"
+          }
+        ]
+      }
+    }
+  }
+}
